@@ -10,14 +10,14 @@ describe("SEO editorial pages", () => {
     expect(new Set(EDITORIAL_PAGES.map(page => page.path)).size).toBe(EDITORIAL_PAGES.length);
     for (const page of EDITORIAL_PAGES) {
       const html = renderToStaticMarkup(<EditorialPage page={page} />);
-      expect(html).toMatch(/datetime="2026-10-31"/i);
-      expect(html).toMatch(/datetime="2026-11-01"/i);
+      expect(html.toLowerCase()).toContain(`datetime="${page.publishedAt ?? "2026-10-31"}"`);
+      if (!page.publishedAt) expect(html).toMatch(/datetime="2026-11-01"/i);
       expect(html).toContain("HLEDEJKURTY");
       expect(html).toMatch(/href="\/(?:en\/|ua\/)?clubs\//);
       expect(html).toMatch(/href="\/(?:en\/|ua\/)?padel-praha\//);
       expect(html.match(/<h1/g)).toHaveLength(1);
       const example = page.sections.at(-1)!;
-      for (const item of example.items!) expect(html).toContain(`<li>${item}</li>`);
+      for (const item of example.items ?? []) expect(html).toContain(`<li>${item}</li>`);
       for (const path of page.related) {
         const related = EDITORIAL_PAGES.find(other => other.basePath === path && other.language === page.language);
         expect(related).toBeDefined();
@@ -26,8 +26,8 @@ describe("SEO editorial pages", () => {
       }
     }
   });
-  it("publishes every article and guide in all three languages with matching sections", () => {
-    const czechPages = EDITORIAL_PAGES.filter(page => page.language === "cz");
+  it("keeps translated articles and guides aligned across all three languages", () => {
+    const czechPages = EDITORIAL_PAGES.filter(page => page.language === "cz" && !page.czechOnly);
     expect(czechPages).toHaveLength(16);
     for (const czech of czechPages) {
       for (const language of ["en", "ua"] as const) {

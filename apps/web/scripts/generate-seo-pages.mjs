@@ -92,7 +92,7 @@ const basePages = [
 ].map(([key, basePath, club]) => ({ key, basePath, club, lastModified: ["home", "allClubs", "club", "news", "newsArticle", "about"].includes(key) ? EDITORIAL_DATE : SEO_CONTENT_LAST_MODIFIED }));
 const pages = [
   ...languages.flatMap((language) => basePages.map((page) => localizePage(page, language))),
-  ...EDITORIAL_PAGES.map(editorial => ({ key: "editorial", basePath: editorial.basePath, path: editorial.path, language: languages.find(language => language.code === editorial.language), title: `${editorial.title} | HLEDEJKURTY`, description: editorial.description, h1: editorial.title, body: editorial.intro, lastModified: EDITORIAL_MODIFIED_DATE, editorial }))
+  ...EDITORIAL_PAGES.map(editorial => ({ key: "editorial", basePath: editorial.basePath, path: editorial.path, language: languages.find(language => language.code === editorial.language), title: `${editorial.title} | HLEDEJKURTY`, description: editorial.description, h1: editorial.title, body: editorial.intro, lastModified: editorial.publishedAt ?? EDITORIAL_MODIFIED_DATE, editorial }))
 ];
 
 for (const page of pages) {
@@ -108,7 +108,7 @@ function localizePage(page, language) {
   const localizedNews = newsContent[language.code];
   if (page.key === "news") {
     const [title, description, h1, body] = localizedNews.index;
-    return { ...page, language, path: localPath(page.basePath, language), title, description, h1, body, news: localizedNews };
+    return { ...page, language, path: localPath(page.basePath, language), title, description, h1, body, news: localizedNews, lastModified: language.code === "cz" ? EDITORIAL_PAGES[0].publishedAt ?? page.lastModified : page.lastModified };
   }
   if (page.key === "newsArticle") {
     const selectedArticle = NEWS_ARTICLES.find(article => page.basePath === `/blog/${article.slug}/`);
@@ -175,15 +175,16 @@ function pageClubExtras(club, language) {
 }
 function sections(values) { return values.map(([heading, body]) => `<section><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(body)}</p></section>`).join(""); }
 function socialAlt(page) { return page.club ? `${page.club.name} – padelové kurty` : page.key === "newsArticle" || page.editorial ? page.h1 : "HLEDEJKURTY – padelové kurty v Praze"; }
-function alternateUrls(basePath) { return languages.map((language) => [language.hreflang, new URL(localPath(basePath, language), SITE_ORIGIN).toString()]); }
+function alternateLanguages(page) { return page.editorial?.czechOnly ? [page.language] : languages; }
+function alternateUrls(page) { return alternateLanguages(page).map((language) => [language.hreflang, new URL(localPath(page.basePath, language), SITE_ORIGIN).toString()]); }
 function alternateTags(page) {
-  const og = languages.filter((language) => language.code !== page.language.code).map((language) => `    <meta property="og:locale:alternate" content="${language.og}" />`).join("\n");
-  const values = [...alternateUrls(page.basePath), ["x-default", new URL(page.basePath, SITE_ORIGIN).toString()]];
+  const og = alternateLanguages(page).filter((language) => language.code !== page.language.code).map((language) => `    <meta property="og:locale:alternate" content="${language.og}" />`).join("\n");
+  const values = [...alternateUrls(page), ["x-default", new URL(page.basePath, SITE_ORIGIN).toString()]];
   return `${og}\n${values.map(([lang, href]) => `    <link rel="alternate" hreflang="${lang}" href="${href}" />`).join("\n")}`;
 }
 function structuredData(page, canonical, image) {
   const content = { "@type": (page.key === "newsArticle" || page.editorial?.kind === "article") ? "BlogPosting" : "WebPage", "@id": `${canonical}#webpage`, name: page.title, description: page.description, url: canonical, image, inLanguage: page.language.html, isPartOf: { "@id": `${SITE_ORIGIN}/#website` } };
-  if (page.key === "newsArticle" || page.editorial?.kind === "article") Object.assign(content, { headline: page.h1, datePublished: page.selectedArticle?.publishedAt ?? EDITORIAL_DATE, dateModified: page.lastModified, mainEntityOfPage: canonical, author: { "@type": "Organization", name: "Redakce HLEDEJKURTY", url: `${SITE_ORIGIN}/about/` }, publisher: { "@type": "Organization", name: "HLEDEJKURTY", logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/logo.png` } } });
+  if (page.key === "newsArticle" || page.editorial?.kind === "article") Object.assign(content, { headline: page.h1, datePublished: page.selectedArticle?.publishedAt ?? page.editorial?.publishedAt ?? EDITORIAL_DATE, dateModified: page.lastModified, mainEntityOfPage: canonical, author: { "@type": "Organization", name: "Redakce HLEDEJKURTY", url: `${SITE_ORIGIN}/about/` }, publisher: { "@type": "Organization", name: "HLEDEJKURTY", logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/logo.png` } } });
   const breadcrumb = breadcrumbStructuredData(page, canonical);
   return { "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": `${SITE_ORIGIN}/#organization`, name: "HLEDEJKURTY", alternateName: "HLEDEJKURTY – padel Praha", url: `${SITE_ORIGIN}/`, email: "dmytrozhyrov@gmail.com", logo: `${SITE_ORIGIN}/logo-256.webp` }, { "@type": "WebSite", "@id": `${SITE_ORIGIN}/#website`, name: "HLEDEJKURTY", url: `${SITE_ORIGIN}/`, inLanguage: ["cs", "en", "uk"] }, content, ...(page.club ? [{ "@type": "SportsActivityLocation", "@id": `${canonical}#club`, name: page.club.name, address: { "@type": "PostalAddress", streetAddress: page.club.address, addressCountry: "CZ" }, image, url: canonical }] : []), ...(breadcrumb ? [breadcrumb] : []), ...(page.editorial && page.editorial.kind !== "article" ? [{ "@type": "ItemList", itemListElement: editorialClubs(page.editorial).map((club, index) => ({ "@type": "ListItem", position: index + 1, name: club.name, url: new URL(localPath(`/clubs/${club.slug}/`, page.language), SITE_ORIGIN).toString() })) }] : [])] };
 }
@@ -203,7 +204,7 @@ function visibleBreadcrumbs(page) {
   return `<nav aria-label="${page.language.code === "cz" ? "Drobečková navigace" : "Breadcrumbs"}"><ol class="breadcrumbs">${items.map((item, index) => `<li>${index === items.length - 1 ? `<span aria-current="page">${escapeHtml(item.name)}</span>` : `<a href="${new URL(item.item).pathname}">${escapeHtml(item.name)}</a>`}</li>`).join("")}</ol></nav>`;
 }
 function buildSitemap(values) {
-  const urls = values.map((page) => { const alternates = [...alternateUrls(page.basePath), ["x-default", new URL(page.basePath, SITE_ORIGIN).toString()]]; return `  <url>\n    <loc>${new URL(page.path, SITE_ORIGIN)}</loc>\n${alternates.map(([lang, href]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${href}" />`).join("\n")}\n    <lastmod>${page.lastModified}</lastmod>\n  </url>`; }).join("\n");
+  const urls = values.map((page) => { const alternates = [...alternateUrls(page), ["x-default", new URL(page.basePath, SITE_ORIGIN).toString()]]; return `  <url>\n    <loc>${new URL(page.path, SITE_ORIGIN)}</loc>\n${alternates.map(([lang, href]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${href}" />`).join("\n")}\n    <lastmod>${page.lastModified}</lastmod>\n  </url>`; }).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
 }
 function localPath(basePath, language) { return language.prefix ? (basePath === "/" ? `${language.prefix}/` : `${language.prefix}${basePath}`) : basePath; }

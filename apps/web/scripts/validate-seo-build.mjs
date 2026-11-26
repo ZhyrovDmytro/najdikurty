@@ -27,7 +27,7 @@ const articleImages = JSON.parse(await readFile(path.join(appDir, "src/article-i
 const sourceClubSlugs = new Set(catalog.map(club => club.slug));
 const sourceClubs = new Map(catalog.map(club => [club.slug, club]));
 const editorialCopy = JSON.parse(await readFile(path.join(appDir, "src/editorial-copy.json"), "utf8"));
-const expectedLocationCount = (8 + sourceClubSlugs.size) * 3 + editorialPages.length * 3;
+const expectedLocationCount = (8 + sourceClubSlugs.size) * 3 + editorialPages.reduce((total, page) => total + (page.czechOnly ? 1 : 3), 0);
 
 check(locations.length === expectedLocationCount, `Expected ${expectedLocationCount} sitemap URLs, found ${locations.length}`);
 check(new Set(locations).size === locations.length, "Sitemap contains duplicate URLs");
@@ -90,6 +90,7 @@ for (const location of locations) {
   const expectedLanguage = languagePrefix === "en" ? "en" : languagePrefix === "ua" ? "uk" : "cs";
   const expectedLanguageHome = new URL(languagePrefix === "cs" ? "/" : `/${languagePrefix}/`, SITE_ORIGIN).toString();
   const basePath = url.pathname.replace(/^\/(?:en|ua)(?=\/)/, "") || "/";
+  const editorial = editorialPages.find(page => page.path === basePath);
   const localizedUrl = (prefix) => new URL(prefix ? `${prefix}${basePath}` : basePath, SITE_ORIGIN).toString();
   const isAuditedContentPage = /^(?:\/(?:en|ua))?\/$/.test(url.pathname) || /^(?:\/(?:en|ua))?\/clubs\/$/.test(url.pathname) || /^(?:\/(?:en|ua))?\/clubs\/[^/]+\/$/.test(url.pathname);
 
@@ -100,8 +101,8 @@ for (const location of locations) {
   check(canonical === location, `${location} canonical is ${canonical || "missing"}`);
   check(htmlLanguage === expectedLanguage, `${location} html language is ${htmlLanguage || "missing"}`);
   check(hreflangs.get("cs") === localizedUrl(""), `${location} has a wrong Czech alternate`);
-  check(hreflangs.get("en") === localizedUrl("/en"), `${location} has a wrong English alternate`);
-  check(hreflangs.get("uk") === localizedUrl("/ua"), `${location} has a wrong Ukrainian alternate`);
+  check(hreflangs.get("en") === (editorial?.czechOnly ? undefined : localizedUrl("/en")), `${location} has a wrong English alternate`);
+  check(hreflangs.get("uk") === (editorial?.czechOnly ? undefined : localizedUrl("/ua")), `${location} has a wrong Ukrainian alternate`);
   check(hreflangs.get("x-default") === localizedUrl(""), `${location} has a wrong x-default alternate`);
   check(ogUrl === location, `${location} Open Graph URL is ${ogUrl || "missing"}`);
   check(Boolean(ogImageAlt), `${location} has no Open Graph image description`);
@@ -173,19 +174,22 @@ for (const location of locations) {
     }
   }
   if (basePath === "/blog/") {
-    for (const post of editorialPages.filter(page => page.kind === "article")) {
+    for (const post of editorialPages.filter(page => page.kind === "article" && (!page.czechOnly || languagePrefix === "cs"))) {
       check(html.includes(post.path), `${location} omits article ${post.path}`);
     }
     check(html.includes("the-court-opening/"), `${location} omits the original news article`);
   }
   if (basePath === "/padel-praha/") check(!initialContent.includes("<table>"), `${location} duplicates the price table`);
-  const editorial = editorialPages.find(page => page.path === basePath);
   if (editorial) {
+    if (editorial.czechOnly) {
+      check(languagePrefix === "cs", `${location} unexpectedly has a translated route`);
+      check(editorial.sections.length >= 5, `${location} is missing expanded article sections`);
+    }
     for (const className of ["newsArticleHeader", "newsArticleHeroImage", "newsArticleContent"]) {
       check(html.includes(`class="${className}"`), `${location} is missing the shared article layout: ${className}`);
     }
     check(html.includes(editorialCopy[languagePrefix === "cs" ? "cz" : languagePrefix].byline), `${location} has no visible editorial byline`);
-    check(/<time[^>]+datetime="2026-10-31"/i.test(html), `${location} has no visible content date`);
+    check(html.toLowerCase().includes(`datetime="${editorial.publishedAt ?? "2026-10-31"}"`), `${location} has no visible content date`);
     check(html.includes(editorialCopy[languagePrefix === "cs" ? "cz" : languagePrefix].sources), `${location} has no source section`);
   }
   if (url.pathname === "/en/") {

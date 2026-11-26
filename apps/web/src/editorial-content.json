@@ -1,5 +1,448 @@
 [
   {
+    "path": "/blog/darkovy-poukaz-padel-praha/",
+    "kind": "article",
+    "czechOnly": true,
+    "publishedAt": "2026-11-26",
+    "imageId": "first-game-cost",
+    "title": "Dárkový poukaz na padel v Praze: Smíchov, Zličín a Chodov",
+    "description": "Srovnejte tři pražské možnosti a zjistěte, co ověřit před nákupem poukazu na kurt nebo trénink.",
+    "intro": "Poukaz dává smysl, když chcete darovat hru, ale ještě neznáte termín. Nejdřív vyberte místo, kam se obdarovaný opravdu dostane, a zjistěte, co z kreditu zaplatí. Hodnota uvedená na poukazu sama o sobě nezaručuje, že pokryje celý kurt ve večerní špičce.",
+    "sections": [
+      {
+        "heading": "Tři možnosti podle lokality",
+        "body": "Padel Powers na Smíchově nabízí poukaz zaslaný e-mailem a na Smíchově také fyzickou kartu. One Padel ve Zličíně popisuje využití voucheru včetně tréninků. Padelmanie na Chodově uvádí poukazy na kurty, tréninky a další služby areálu. Podmínky každého vydavatele zkontrolujte na jeho stránce před nákupem."
+      },
+      {
+        "heading": "Kolik darovat čtyřem hráčům",
+        "body": "Rozhodněte se, zda platíte celou rezervaci, nebo přispíváte na hru. V prvním případě najděte běžný termín v rezervačním kalendáři a přičtěte vybavení, pokud je skupina potřebuje. Pro první návštěvu bývá praktičtější darovat kurt s půjčením raket než kredit bez představy, co za něj lze pořídit."
+      },
+      {
+        "heading": "Co zkontrolovat při nákupu",
+        "body": "Ověřte platnost, povolené pobočky, způsob uplatnění a to, zda lze doplatit rozdíl nebo rozdělit kredit mezi návštěvy. Do dárku můžete přidat dva návrhy termínu. Pro orientaci použijte [srovnání cen pražských kurtů](/padel-praha-ceny/) a před nákupem přejděte na oficiální stránku klubu."
+      },
+      {
+        "heading": "Jak porovnat poukazy bez překvapení",
+        "body": "Otevřete ceník konkrétní pobočky a vyberte dvě doby, kdy se obdarovaný nejspíš dostane na kurt. Pokud hraje po práci, počítejte s cenou večerního termínu. Při porovnání uplatnění si poznamenejte, jestli poukaz platí na kurt, lekci nebo obojí. Podmínky pro trenéra a samotný pronájem se mohou lišit i u stejného klubu.\n\nPříklad pro čtveřici: pokud by kurt stál 900 Kč a každý ze čtyř hráčů potřeboval půjčit raketu za 50 Kč, hra by vyšla na 1 100 Kč. To je modelový rozpočet, ne tarif konkrétního klubu. Pokud poukaz pokryje jen kurt, skupina bude vybavení hradit zvlášť."
+      },
+      {
+        "heading": "Jak předat dárek, který se snadno využije",
+        "body": "K poukazu přidejte adresu, odkaz na rezervaci a poznámku, co přesně kredit pokrývá. Jestli obdarovaný nikdy nehrál, nabídněte mu dvě varianty: vyrazit ve čtyřech s přáteli, nebo si domluvit úvodní lekci. U konkrétního termínu si ověřte půjčení raket dřív, než zaplatíte kurt. Při nákupu na poslední chvíli zkontrolujte, zda přijde kód e-mailem a komu bude doručen."
+      }
+    ],
+    "clubs": [
+      "padel-powers-smichov",
+      "one-padel"
+    ],
+    "sources": [
+      "powersVouchers",
+      "oneVouchers",
+      "padelmanie"
+    ],
+    "primaryQuery": "dárkový poukaz padel Praha",
+    "related": [
+      "/padel-praha-ceny/"
+    ]
+  },
+  {
+    "path": "/blog/padel-americano-praha/",
+    "kind": "article",
+    "czechOnly": true,
+    "publishedAt": "2026-11-26",
+    "imageId": "local-tournament",
+    "title": "Padel Americano v Praze: jak probíhá turnaj s rotací spoluhráčů",
+    "description": "Zjistěte, jak funguje rotace partnerů a bodování v Americanu a na co se zeptat před přihlášením.",
+    "intro": "V Americanu se během akce obvykle střídají partneři i soupeři. Hráč tedy může sbírat vlastní body, i když každé kolo odehraje v jiné dvojici. Přihlášení jednotlivce závisí na konkrétním turnaji, proto jej ověřte v propozicích.",
+    "sections": [
+      {
+        "heading": "Jak číst bodování",
+        "body": "Představte si kolo, v němž jedna strana získá 15 bodů a druhá 9. Pokud pořadatel používá součet vyhraných výměn, oba hráči vítězné dvojice si připíšou 15 a oba soupeři 9. V dalším kole mohou být bývalí soupeři v jedné dvojici. Příklad ukazuje princip součtu; délku kola, podání a rozhodování shody stanoví pořadatel."
+      },
+      {
+        "heading": "Jak vybrat první akci",
+        "body": "Hledejte vypsanou úroveň, minimální délku účasti a informace o vybavení. Padelmanie má stránku s turnaji včetně Americana. Na konkrétní události si ověřte, jestli je určena pro jednotlivce, jak brzy přijít a zda se rozpis zveřejňuje předem. Pokud jste ještě nehráli se sklem, domluvte si nejdřív tréninkovou hru."
+      },
+      {
+        "heading": "Připravte si jeden herní cíl",
+        "body": "S novým partnerem si před prvním bodem řekněte, kdo bere střed a jak budete hlásit míč po odrazu od skla. Po kole si zapište výsledek a zkontrolujte ho s druhou dvojicí. Pro další formáty použijte [přehled padelových turnajů](/blog/padel-turnaje-praha/)."
+      },
+      {
+        "heading": "Jak vypadá jedno kolo pro osm hráčů",
+        "body": "Máte-li osm účastníků a dva kurty, všichni mohou hrát současně. Po skončení kola si zkontrolujte výsledek, podle rozpisu najděte nového partnera a ověřte číslo kurtu. Pauzu využijte k napití a ke krátké domluvě o středu kurtu. Jestliže je hráčů víc, pořadatel může některé v daném kole nechat odpočívat.\n\nPři bodování na čas se po signálu řiďte instrukcemi pořadatele pro rozehraný bod. Při pevném součtu výměn může kolo skončit například 13:11. Průběžné skóre nahlaste nahlas, aby druhá dvojice mohla případný rozdíl vyřešit ještě před dalším podáním."
+      },
+      {
+        "heading": "Rozdíl mezi Americanem a turnajem dvojic",
+        "body": "V klasickém turnaji dvojic se přihlašujete se stálým spoluhráčem. Americano může být vhodné, pokud chcete poznat další hráče nebo si zkusit různé kombinace. Pokud hledáte bodovanou soutěž, přečtěte si konkrétní propozice a kalendář federace. Vypsaná úroveň, registrace, počet zápasů a délka akce vám řeknou více než samotný název formátu."
+      }
+    ],
+    "clubs": [
+      "the-court",
+      "one-padel"
+    ],
+    "sources": [
+      "americano",
+      "cpfCalendar"
+    ],
+    "primaryQuery": "padel americano Praha",
+    "related": [
+      "/blog/padel-turnaje-praha/"
+    ]
+  },
+  {
+    "path": "/blog/padel-ve-dvou-praha/",
+    "kind": "article",
+    "czechOnly": true,
+    "publishedAt": "2026-11-26",
+    "imageId": "coaching",
+    "title": "Padel ve dvou v Praze: kdy rezervovat kurt 1 na 1",
+    "description": "Jak poznat kurt určený pro dva hráče, co si na něm zkusit a kdy zvolit plný kurt.",
+    "intro": "Když se sejdete jen dva, hledejte v rezervaci výslovně označený kurt 1 na 1. The Court v Jinočanech vede tréninkový kurt 1vs1 odděleně od standardních kurtů v ceníku. Při výběru se řiďte názvem konkrétního kurtu a částkou u zvoleného času.",
+    "sections": [
+      {
+        "heading": "Kdy dává 1 na 1 smysl",
+        "body": "Kratší cíl pro dva je zlepšit pravidelnost úderů. Začněte pěti minutami rozehrání a potom střídejte sérii nízkých míčů, vyšších obranných míčů a výměn po odrazu od zadního skla. Po každém bloku si vyměňte stranu. Pokud jste začátečníci, počítejte povedené výměny v řadě místo vítězných úderů."
+      },
+      {
+        "heading": "Kdy vzít plný kurt",
+        "body": "Pro sehrávání dvojice, pohyb po voleji a domluvu ve středu potřebujete cvičit v prostoru pro čtyřhru. Ve dvou se na plném kurtu dá trénovat po diagonále, pokud to klub umožňuje, ale rezervaci budete obvykle posuzovat podle ceny celého kurtu. Rozdíl ověřte v kalendáři, než zaplatíte."
+      },
+      {
+        "heading": "Co zkontrolovat v rezervaci",
+        "body": "Porovnejte název kurtu, délku, celkovou cenu a možnost půjčit dvě rakety. Pokud chcete příště čtyřhru, projděte [možnosti, jak najít spoluhráče](/blog/spoluhraci-padel-praha/) nebo si otevřete [profil The Court](/clubs/the-court/)."
+      },
+      {
+        "heading": "The Court Jinočany: co otevřít v ceníku",
+        "body": "Při hledání The Court Jinočany otevřete přímo klubový ceník a zvlášť si zobrazte standardní a tréninkový kurt. Porovnejte stejný den, začátek a délku. Pokud vám vyhledávač nabídne volný standardní kurt, otevřete oficiální systém a zkontrolujte, zda je volný i označený kurt 1vs1. Stejný klub může mít v danou chvíli volný jeden typ a druhý obsazený.\n\nPři cestě z Prahy si rezervujte čas na příjezd do Jinočan na západním okraji města. S partnerem sdílejte adresu a název konkrétního kurtu. Platnou cenu potvrďte v rekapitulaci rezervace."
+      },
+      {
+        "heading": "Hodinový plán pro dva hráče",
+        "body": "Začněte deseti minutami klidné výměny a potom si dejte dva desetiminutové bloky, jeden s odrazem od zadního skla a druhý s návratem podání. V poslední části zkuste hrát krátké body se stejným cílem, třeba vrátit tři míče za sebou do určené části kurtu. Domluvte se, že po nepovedeném úderu zopakujete stejnou nahrávku. Snáz tak poznáte, zda pomohla změna postavení nebo tempa."
+      }
+    ],
+    "clubs": [
+      "the-court"
+    ],
+    "sources": [
+      "courtPrices",
+      "court"
+    ],
+    "primaryQuery": "padel ve dvou Praha",
+    "related": [
+      "/blog/spoluhraci-padel-praha/"
+    ]
+  },
+  {
+    "path": "/blog/storno-rezervace-padel/",
+    "kind": "article",
+    "czechOnly": true,
+    "publishedAt": "2026-11-26",
+    "imageId": "winter-indoor",
+    "title": "Storno rezervace padelu v Praze: peníze, kredit a náhradní termín",
+    "description": "Praktický postup při rušení padelového kurtu a otázky, které je dobré ověřit před zaplacením.",
+    "intro": "Když někdo z party odpadne, otevřete potvrzení rezervace a najděte přesný začátek hry, storno lhůtu a účet, ze kterého byla rezervace vytvořena. Podmínky se liší podle klubu a mohou se lišit i podle způsobu platby.",
+    "sections": [
+      {
+        "heading": "Rozhoduje čas začátku hry",
+        "body": "Pokud klub uvádí mez 24 hodin a hrajete v sobotu v 18:30, hranice vychází na pátek v 18:30. Předpoklad ověřte v potvrzení a nenechávejte zrušení na poslední minutu. The Court ve zveřejněných podmínkách uvádí, že při zrušení méně než 24 hodin před hrou se částka standardně nevrací, pokud pravidla rezervace nestanoví jinak."
+      },
+      {
+        "heading": "Rozlišujte vrácení peněz, kredit a přesun",
+        "body": "Kredit může zůstat v účtu jednoho hráče. Pokud jste se na kurt skládali, domluvte se, zda ho využije stejná skupina příště. Přesun jde někdy řešit s recepcí, ale ověřte, zda původní rezervace skutečně zanikla, než vytvoříte novou."
+      },
+      {
+        "heading": "Když hrozí déšť",
+        "body": "U venkovní hry zjistěte, kdo rozhoduje o uzavření kurtu a jak vás klub vyrozumí. Až budete mít jasno o původním termínu, můžete v [přehledu krytých kurtů](/kryty-padel-praha/) najít náhradní halu."
+      },
+      {
+        "heading": "Jak si zapsat storno podmínky",
+        "body": "Před platbou si poznamenejte poslední čas, kdy můžete rezervaci zrušit, a místo, kde to uděláte. Někde stačí vstoupit do účtu, jinde je potřeba využít kontakt z potvrzení. Uložte si číslo rezervace, zvlášť když ji platí jeden člen skupiny za všechny.\n\nZáměna data a času je častá například u hraní po půlnoci. Pokud rezervace začíná v neděli v 00:30, odečtení 24 hodin dává sobotu v 00:30, nikoli sobotu večer. Čas zkontrolujte podle skutečného začátku v potvrzení."
+      },
+      {
+        "heading": "Co poslat klubu při žádosti o přesun",
+        "body": "Napište číslo rezervace, datum, čas, jméno účtu a dva možné náhradní termíny. Požádejte o potvrzení, zda se přesouvá celá platba, nebo zda se částka mění. Dokud neobdržíte potvrzení změny, počítejte s původním termínem. Pokud se vrací kredit, vyjasněte si jeho platnost i to, zda ho lze použít na jiné pobočce."
+      }
+    ],
+    "clubs": [
+      "the-court"
+    ],
+    "sources": [
+      "courtTerms"
+    ],
+    "primaryQuery": "storno rezervace padel",
+    "related": [
+      "/kryty-padel-praha/"
+    ]
+  },
+  {
+    "path": "/blog/pujceni-padelove-rakety-praha/",
+    "kind": "article",
+    "czechOnly": true,
+    "publishedAt": "2026-11-26",
+    "imageId": "beginners",
+    "title": "Půjčení padelové rakety v Praze: co si ověřit před rezervací",
+    "description": "Kde je doložené půjčení raket a jak ověřit vybavení pro celou čtveřici před rezervací kurtu.",
+    "intro": "Pokud hrajete poprvé, půjčení rakety umožní vyzkoušet hru před nákupem vlastní. Ověřte ale počet kusů, cenu za kus a způsob vyzvednutí. Volný kurt v kalendáři ještě neříká, že bude otevřená recepce nebo že na vás budou čekat čtyři rakety.",
+    "sections": [
+      {
+        "heading": "Příklady, kde půjčení uvádí klub",
+        "body": "eSKá na stránce padelu uvádí, že na místě půjčuje rakety i míče. Padelmanie na Chodově popisuje půjčovnu raket pro různé úrovně. Padel Radotín uvádí zapůjčení raket a nákup míčků jako samostatné položky. Před návštěvou ověřte aktuální cenu a podmínky pro konkrétní pobočku."
+      },
+      {
+        "heading": "Co napsat při rezervaci",
+        "body": "Připravte si termín, konkrétní adresu a počet raket. Ptejte se, zda je půjčovné za hodinu nebo za hru, zda je potřeba záloha a jestli jsou míče v ceně. U večerního termínu zkontrolujte postup vrácení vybavení po hře."
+      },
+      {
+        "heading": "Pro čtyři lidi počítejte po položkách",
+        "body": "K ceně celého kurtu přičtěte počet půjčených raket krát cenu za kus a případné míče. Výsledek rozdělte podle toho, co skutečně sdílíte. [Příklad rozpočtu první hry](/blog/kolik-stoji-padel-praha/) ukazuje, jak se mění částka na osobu, když se hráči na vybavení neskládají stejně."
+      },
+      {
+        "heading": "Půjčení v klubu nebo mimo areál",
+        "body": "Půjčení rakety na recepci je praktické, pokud jeden klub potvrdí kurt i vybavení na stejný čas. V okolí Prahy například Wilson tenis centrum v Modleticích zveřejňuje půjčovné za raketu a hodinu. Půjčovna mimo areál může být užitečná u samoobslužného kurtu, ale započítejte cestu pro vybavení a čas na vrácení.\n\nPadelová raketa má pevnou úderovou plochu místo výpletu. Při výběru požádejte o model vhodný na první hru a zkontrolujte poutko na zápěstí. Pokud rakety sdílíte, rezervujte dost kusů, aby si celá čtveřice mohla zahrát najednou."
+      },
+      {
+        "heading": "Ukázkový rozpočet pro první návštěvu",
+        "body": "Pokud by kurt stál 800 Kč a půjčovné 60 Kč za raketu, dvě půjčené rakety přidají 120 Kč. Samotný kurt vyjde při čtyřech hráčích na 200 Kč za osobu a dva hráči s půjčenou raketou v tomto modelu zaplatí po 260 Kč. Čísla jsou příklad výpočtu. Aktuální cenu a případný poplatek za míče zjistíte u provozovatele."
+      }
+    ],
+    "clubs": [
+      "padel-prosek",
+      "padel-radotin"
+    ],
+    "sources": [
+      "prosek",
+      "padelmanie",
+      "radotin",
+      "wilson"
+    ],
+    "primaryQuery": "půjčení padelové rakety Praha",
+    "related": [
+      "/blog/kolik-stoji-padel-praha/"
+    ]
+  },
+  {
+    "path": "/blog/padel-praha-dnes/",
+    "kind": "article",
+    "czechOnly": true,
+    "publishedAt": "2026-11-26",
+    "imageId": "choose-club",
+    "title": "Padel v Praze dnes: jak najít volný kurt na poslední chvíli",
+    "description": "Postup pro rezervaci padelu ještě dnes, včetně náhradního času, délky hry a kontroly rezervace.",
+    "intro": "Nejdřív si s partou stanovte nejdřívější začátek, nejzazší konec a čas dojezdu. Ve [vyhledávači Hledejkurty](/) zvolte dnešek, délku hry a časové okno, které opravdu zvládnete. Výsledky vycházejí z poslední úspěšné kontroly podporovaných klubů; rezervaci potvrdíte u vybraného klubu.",
+    "sections": [
+      {
+        "heading": "Vyhledávejte s rezervou na cestu",
+        "body": "Pokud můžete vyrazit až v 18:00 a cesta trvá půl hodiny, dejte si prostor na převlečení nebo převzetí raket. Začněte klubem či částí města, kam se dostanou všichni. Pokud je místo nejisté, pošlete skupině dvě možnosti se začátkem a adresou."
+      },
+      {
+        "heading": "Když žádný kurt nevychází",
+        "body": "Měňte po jednom požadavku. Uvolněte nejdřív časové okno, potom zkuste jiný klub nebo kratší hru. Za špatného počasí nechte aktivní filtr na halu. Při změně délky si v oficiálním kalendáři ověřte celý souvislý blok a konečnou cenu."
+      },
+      {
+        "heading": "Před odjezdem potvrďte čtyři údaje",
+        "body": "Zkontrolujte název klubu a kurtu, začátek a délku, potvrzenou rezervaci a způsob vstupu. Pokud načítání klubu selhalo nebo jsou data starší, použijte jeho oficiální rezervační kalendář. [Jak Hledejkurty kontroluje dostupnost](/about/)."
+      },
+      {
+        "heading": "Příklad hledání na dnešní večer",
+        "body": "Čtyři hráči se potkají nejdříve v 19:00 a nejpozději musí skončit ve 21:30. U devadesátiminutové hry tedy připadají v úvahu začátky do 20:00. Nejprve zkontrolujte varianty v přijatelném dojezdu. Pokud nic nevyjde, zkoušejte stejný večer s hodinovou délkou. Tak zjistíte, zda je problém délka souvislého bloku, nebo dostupnost v dané části města.\n\nPokud vybíráte mezi dvěma termíny, sdílejte s partou i adresu a celkovou cenu. Dopředu si určete, kdo rezervaci dokončí, aby dva lidé nezaplatili dvě místa."
+      },
+      {
+        "heading": "Jak rozeznat užitečný výsledek od skutečné rezervace",
+        "body": "Čas zobrazený ve vyhledávači je vodítko k otevření oficiálního kalendáře. Pokud tam už není, vraťte se k druhé možnosti. Při pozdní hře si před odjezdem vedle začátku zkontrolujte i vstup do areálu a dostupnost vybavení. Potvrzení rezervace pošlete všem, kteří mají přijet, včetně označení kurtu u klubů s více plochami."
+      }
+    ],
+    "clubs": [
+      "padel-dzus",
+      "one-padel"
+    ],
+    "sources": [
+      "methodology"
+    ],
+    "primaryQuery": "padel Praha dnes",
+    "related": [
+      "/padel-praha/"
+    ]
+  },
+  {
+    "path": "/blog/padel-po-praci-praha/",
+    "kind": "article",
+    "czechOnly": true,
+    "publishedAt": "2026-11-26",
+    "imageId": "choose-club",
+    "title": "Padel po práci v Praze: jak domluvit pravidelný večerní termín",
+    "description": "Jak naplánovat pravidelnou večerní hru, sladit dojezd čtyř lidí a poznat cenu termínu přes tarifní hranici.",
+    "intro": "Pravidelná hra se snáz udrží, když mají všichni podobně jednoduchý dojezd. Určete dva možné dny a místo vybírejte podle hráče s nejtěžší cestou. Cílem je najít termín, na který skupina zvládne dorazit i v běžném pracovním týdnu.",
+    "sections": [
+      {
+        "heading": "Udělejte si dvě varianty",
+        "body": "Zvolte první klub pro obvyklou hru a jeden záložní poblíž společné trasy. Pro každého počítejte čas od odchodu z práce až po začátek hry. [Přehled klubů podle lokality](/padel-praha-podle-lokalit/) pomůže vytipovat oblasti, pak zkontrolujte dopravu a oficiální rezervaci."
+      },
+      {
+        "heading": "Cena se může změnit uprostřed hry",
+        "body": "Při čtení tarifu rozlišujte pracovní den, víkend a časová pásma. Pokud například devadesátiminutová hra zasáhne dvě cenová pásma, konečnou částku zjistěte v rekapitulaci klubu. Ceníky The Court ukazují rozdílné sazby podle času a typu kurtu."
+      },
+      {
+        "heading": "Jak držet termín bez zmatků",
+        "body": "Před každou rezervací potvrďte čtyři hráče a domluvte, kdo platí kurt. U opakující se skupiny mějte stejný termín pro potvrzení účasti a jednoho člověka, který pošle adresu a číslo kurtu. Pokud někdo odpadne, nejdřív ověřte storno a až potom rezervujte náhradu."
+      },
+      {
+        "heading": "Jak porovnat západ a východ Prahy",
+        "body": "Máte-li část skupiny z Hostivaře a část ze západu města, nesrovnávejte jen volné časy. Otevřete dva skutečné termíny a zapište, kdo stihne který začátek. V katalogu má Hostivař například profily Padel Neridé a Padel Džus, zatímco při cestě na západ můžete mezi varianty zahrnout The Court v Jinočanech. Vhodnost záleží na trase každého hráče, nikoli jen na poloze na mapě.\n\nTermín, který stihnou všichni bez spěchu, bývá pro pravidelnou skupinu užitečnější než výhodná cena v čase, kdy jeden hráč často nestíhá."
+      },
+      {
+        "heading": "Postup pro čtyři týdny bez zbytečných rezervací",
+        "body": "Nejdřív si domluvte jednu zkušební hru. Po ní zjistěte, zda vyhovuje dojezd i čas návratu. Pro další týdny si nechte dvě možnosti a potvrďte počet lidí před platbou. Pokud provozovatel nabízí dlouhodobé bloky, podmínky pro výpadek hráče, svátky a přesuny si nechte popsat předem. U porovnání celkových nákladů přičtěte parkování nebo jízdné, pokud se mezi variantami liší."
+      }
+    ],
+    "clubs": [
+      "padel-neride",
+      "padel-dzus",
+      "the-court"
+    ],
+    "sources": [
+      "courtPrices",
+      "neride"
+    ],
+    "primaryQuery": "padel Praha po práci",
+    "related": [
+      "/padel-praha-podle-lokalit/"
+    ]
+  },
+  {
+    "path": "/blog/padel-vlakem-praha/",
+    "kind": "article",
+    "czechOnly": true,
+    "publishedAt": "2026-11-26",
+    "imageId": "choose-club",
+    "title": "Na padel vlakem z Prahy: Modřany a Radotín bez auta",
+    "description": "Jak naplánovat padel v Modřanech nebo Radotíně veřejnou dopravou a ověřit cestu zpět po večerní hře.",
+    "intro": "Při výběru kurtu bez auta porovnejte cestu od dveří až k recepci, ne jen jízdní dobu vlaku. Modřany a Radotín dávají smysl prověřit, pokud se vaše skupina pohybuje podél železničních tras na jih a jihozápad od centra. Konkrétní spojení se mění podle dne a výluk.",
+    "sections": [
+      {
+        "heading": "Modřany a Radotín jsou dvě různé cesty",
+        "body": "Pro LTC Modřany zadejte do plánovače Komořanskou 2229/49. Padel Radotín má vstup na adrese Šárovo kolo 932/1. V Radotíně je v katalogu také samostatný areál Olympia, takže do plánovače vložte adresu přímo z potvrzení rezervace."
+      },
+      {
+        "heading": "Naplánujte i zpáteční spojení",
+        "body": "Do PID Lítačky zadejte příjezd s rezervou a zpáteční odjezd až po skončení hry, převlečení a chůzi na zastávku. Porovnejte vlak s tramvají nebo autobusem, pokud cesta vyžaduje více přestupů. Při večerním návratu si uložte ještě jeden pozdější spoj."
+      },
+      {
+        "heading": "Porovnejte celkový čas skupiny",
+        "body": "Když jsou dva kluby stejně vhodné herně, vyberte ten, kam se nejpomalejší člen skupiny dostane s nejmenším počtem přestupů. Otevřete [LTC Modřany](/clubs/ltc-modrany-2005/) nebo [Padel Radotín](/clubs/padel-radotin/) a ověřte termín před nákupem jízdenky."
+      },
+      {
+        "heading": "Praktický příklad s pevným začátkem",
+        "body": "Pokud máte hru v 19:00, plánujte příjezd k areálu například v 18:40 a zpáteční cestu až po čase, který potřebujete na ukončení hry a odchod. Do plánovače vložte skutečný vstup, ne pouze název zastávky. Počítejte s tím, že část cesty vede pěšky a v zimě může být tma.\n\nNa zpáteční trase zkontrolujte, co se stane, když první spoj nestihnete. Při řídkém večerním provozu může být o něco dřívější kurt praktičtější než čekání po hře."
+      },
+      {
+        "heading": "Když se skupina schází ze čtyř částí města",
+        "body": "Nechte každého z hráčů zjistit dobu cesty z místa, odkud skutečně pojede. Sečtěte přestupy a označte nejdelší cestu. Pokud jeden klub vyjde o několik minut lépe pouze organizátorovi, může druhá varianta ušetřit víc času celé skupině. Při výluce nehádejte náhradní trasu podle staré mapy. Znovu ji ověřte v PID pro datum hry a případně nabídněte jiný čas."
+      }
+    ],
+    "clubs": [
+      "ltc-modrany-2005",
+      "padel-radotin",
+      "padel-hall-radotin"
+    ],
+    "sources": [
+      "pid",
+      "radotin",
+      "ltc"
+    ],
+    "primaryQuery": "padel Praha vlakem",
+    "related": [
+      "/padel-praha-podle-lokalit/"
+    ]
+  },
+  {
+    "path": "/blog/samoobsluzny-padelovy-kurt/",
+    "kind": "article",
+    "czechOnly": true,
+    "publishedAt": "2026-11-26",
+    "imageId": "winter-indoor",
+    "title": "Samoobslužný padelový kurt v Praze: vstup, světla a potvrzení rezervace",
+    "description": "Co zkontrolovat v potvrzení rezervace, když jdete na kurt bez recepce nebo mimo běžnou otevírací dobu.",
+    "intro": "U termínu bez obsluhy je stejně důležité vědět, jak se dostanete ke kurtu, jako mít zaplaceno. Postup se může lišit podle areálu, pobočky nebo denní doby. Pokud potvrzení žádný návod neobsahuje, vyžádejte si ho od klubu před cestou.",
+    "sections": [
+      {
+        "heading": "Rozlište potvrzení a vstupní instrukce",
+        "body": "Potvrzení platby říká, že platba prošla. Pro vstup může klub používat aplikaci, kód nebo vzdálené otevření. Zjistěte, zda vás pokyny vedou nejprve k hlavní bráně, ke konkrétním dveřím nebo rovnou ke kurtu. Uložte si adresu a telefon recepce tak, abyste je našli i bez signálu."
+      },
+      {
+        "heading": "Ověřte světla a vybavení",
+        "body": "Zkontrolujte, zda jsou v rezervaci započítaná světla, jestli je můžete spustit sami a kdy po hře zhasnou. Domluvte, kdo přinese míče a rakety. Pokud má půjčovna vlastní provozní dobu, neplánujte na její dostupnost jen podle kalendáře kurtu."
+      },
+      {
+        "heading": "Příklad, proč číst pokyny konkrétního místa",
+        "body": "SK Slavia zveřejnila pro jeden ze zimních režimů postup se vzdáleným otevřením. To je příklad možné organizace provozu. Před aktuální hrou ověřte dnešní pokyny přímo u klubu. U Čakovic začněte v [oficiálním kalendáři z profilu klubu](/clubs/padel-cakovice/)."
+      },
+      {
+        "heading": "Tři scénáře, které si projít před odjezdem",
+        "body": "Při prvním hraní zjistěte, jestli vstup funguje až krátce před začátkem. Potom si ověřte, jestli jednotliví hráči mohou přijít odděleně, nebo musí vstoupit společně. Nakonec se podívejte, kdo vám pomůže, pokud dveře nebo světla nereagují. Ověřte kontakt přímo v potvrzení, protože se může lišit od obecného telefonu na webu.\n\nDávejte pozor na podobná jména areálů a na rozdíl mezi číslem kurtu a číslem vstupu. Pro ostatní připravte popis cesty od brány, ale přístupové údaje sdílejte pouze podle pokynů klubu."
+      },
+      {
+        "heading": "Po skončení hry",
+        "body": "Před rezervací se seznamte i s postupem odchodu. Pokud máte půjčené rakety, zjistěte místo pro vrácení a jestli musíte něco potvrdit v aplikaci. Zejména u poslední hry dne nepočítejte s otevřenou recepcí. Pokud potřebujete změnit termín nebo jste se do areálu nedostali, řiďte se instrukcemi provozovatele a uschovejte si potvrzení rezervace."
+      }
+    ],
+    "clubs": [
+      "sk-slavia-praha-padel",
+      "padel-cakovice"
+    ],
+    "sources": [
+      "slaviaNews",
+      "cakoviceBooking"
+    ],
+    "primaryQuery": "samoobslužný padel Praha",
+    "related": [
+      "/blog/padel-pro-zacatecniky-praha/"
+    ]
+  },
+  {
+    "path": "/blog/padel-trenink-o-sklo/",
+    "kind": "article",
+    "czechOnly": true,
+    "publishedAt": "2026-11-26",
+    "imageId": "padel-rules",
+    "title": "Padel o sklo: tři cvičení pro začátečníky na krytém kurtu",
+    "description": "Jednoduchý trénink čtení odrazu od zadního skla pro dva hráče a tipy, jak jej převést do čtyřhry.",
+    "intro": "Zadní sklo vám může dát čas navíc, když míč po dopadu míří hluboko do kurtu. Na první trénink nepotřebujete silné údery. Stačí spoluhráč, který dokáže poslat pomalý míč do podobného místa několikrát za sebou.",
+    "sections": [
+      {
+        "heading": "1. Sledujte odraz bez odpalu",
+        "body": "Jeden hráč lehce nahrává za servisní čáru. Druhý nechá míč dopadnout na zem a odrazit se od zadního skla. Všímejte si, jak se po vyšším nebo rychlejším náhozu mění místo, kde lze míč pohodlně zahrát. Po pěti míčích se vystřídejte."
+      },
+      {
+        "heading": "2. Vraťte míč do stejného koridoru",
+        "body": "Nahrávající posílá míč podobným tempem. Hráč u skla se včas otočí bokem, nechá si prostor a po odrazu vrací míč pomalu po diagonále. Počítejte pět kontrolovaných návratů a až potom měňte směr nebo rychlost."
+      },
+      {
+        "heading": "3. Přidejte rozhodnutí ve výměně",
+        "body": "Začněte krátkou výměnu, v níž nahrávající střídá mělčí míč a hlubší míč vhodný pro odraz. Hráč nahlas řekne, jestli ho vezme před sklem nebo po něm. Ve čtyřhře si následně domluvte, kdo bere střed. Pro pravidla správného odehrání použijte [pravidla padelu](/blog/pravidla-padelu/) a pro rezervaci [přehled krytých kurtů](/kryty-padel-praha/)."
+      },
+      {
+        "heading": "Jak si nastavit tempo prvního tréninku",
+        "body": "Nejdřív zvolte pomalejší nahrávku s jedním dopadem na kurt před sklem. Úspěch měřte tím, kolikrát zahrajete kontrolovaný míč do stejné zóny. Pokud tři míče v řadě končí v síti, nezvyšujte rychlost. Upravte postavení, nechte míč po skle vystoupat a vraťte ho s kratším nápřahem.\n\nČastá chyba je zůstat příliš blízko zadní stěny, takže se po odrazu míč dostane za hráče. Vyzkoušejte o krok větší odstup a po každé sérii porovnejte, v jaké vzdálenosti máte nejvíc času na úder."
+      },
+      {
+        "heading": "Kdy míč po skle raději nečekat",
+        "body": "Ne každý hluboký míč se od skla vrátí stejně. Když je pomalý nebo nízký a ještě ho můžete bezpečně zahrát před sklem, vyzkoušejte obě varianty v tréninku. V krátké čtyřhře si s partnerem domluvte jednoduché hlášky pro střed a střídání. Vyberte jeden konkrétní cíl pro další hru, například tři kontrolované návraty po odrazu místo pokusů o vítězný úder."
+      }
+    ],
+    "clubs": [
+      "the-court",
+      "padel-cakovice"
+    ],
+    "sources": [
+      "fip",
+      "cpfRules"
+    ],
+    "primaryQuery": "padel hra o sklo",
+    "related": [
+      "/blog/pravidla-padelu/",
+      "/kryty-padel-praha/"
+    ]
+  },
+  {
     "path": "/padel-praha/",
     "kind": "hub",
     "title": "Padel v Praze: kluby, ceny a rezervace",

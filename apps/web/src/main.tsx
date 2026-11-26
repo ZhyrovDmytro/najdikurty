@@ -156,7 +156,7 @@ const DEFAULT_META_DESCRIPTION =
 interface SeoMeta {
   canonicalUrl: string;
   description: string;
-  alternateUrls: Record<LanguageCode, string>;
+  alternateUrls: Partial<Record<LanguageCode, string>>;
   imageUrl: string;
   jsonLd: Record<string, unknown>;
   locale: string;
@@ -1063,7 +1063,7 @@ function App() {
                 captureEvent("language_changed", { language: nextLanguage, previous_language: language });
                 localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage);
                 const currentUrlDate = new URLSearchParams(window.location.search).get("date");
-                const nextUrl = selectedEditorial ? editorialPath(selectedEditorial.basePath, nextLanguage) : localizedPageUrl(page, selectedClubSlug, selectedArticleSlug, nextLanguage, currentUrlDate);
+                const nextUrl = selectedEditorial ? selectedEditorial.czechOnly ? newsPath(nextLanguage) : editorialPath(selectedEditorial.basePath, nextLanguage) : localizedPageUrl(page, selectedClubSlug, selectedArticleSlug, nextLanguage, currentUrlDate);
                 window.location.assign(nextUrl);
               }}
             >
@@ -3596,7 +3596,7 @@ function buildSeoMeta({
 }): SeoMeta {
   const locale = localeByLanguage[language];
   const canonicalUrl = selectedEditorial ? absoluteSiteUrl(selectedEditorial.path) : canonicalUrlFor(page, selectedClub, language, selectedArticle);
-  const alternateUrls = Object.fromEntries(
+  const alternateUrls = selectedEditorial?.czechOnly ? { cz: canonicalUrl } : Object.fromEntries(
     LANGUAGE_OPTIONS.map(({ code }) => [code, selectedEditorial ? absoluteSiteUrl(editorialPath(selectedEditorial.basePath, code)) : canonicalUrlFor(page, selectedClub, code, selectedArticle)])
   ) as Record<LanguageCode, string>;
   const imageUrl = selectedEditorial ? (editorialImage(selectedEditorial).src.endsWith(".svg") ? SOCIAL_IMAGE_URL : absoluteSiteUrl(editorialImage(selectedEditorial).src)) : selectedClub
@@ -3800,7 +3800,7 @@ function buildStructuredData({
     if (selectedEditorial.kind === "article") {
       Object.assign(graph[2], {
         "@type": "BlogPosting", headline: selectedEditorial.title,
-        datePublished: EDITORIAL_DATE, dateModified: EDITORIAL_MODIFIED_DATE,
+        datePublished: selectedEditorial.publishedAt ?? EDITORIAL_DATE, dateModified: selectedEditorial.publishedAt ?? EDITORIAL_MODIFIED_DATE,
         author: { "@type": "Organization", name: "Redakce HLEDEJKURTY", url: `${SITE_ORIGIN}/about/` },
         publisher: { "@id": `${SITE_ORIGIN}/#organization` }, mainEntityOfPage: canonicalUrl
       });
@@ -3900,15 +3900,16 @@ function setCanonicalUrl(url: string) {
   element.href = url;
 }
 
-function setAlternateUrls(urls: Record<LanguageCode, string>) {
+function setAlternateUrls(urls: Partial<Record<LanguageCode, string>>) {
   document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((element) => element.remove());
-  const values: Array<[string, string]> = [
+  const values: Array<[string, string | undefined]> = [
     ["cs", urls.cz],
     ["en", urls.en],
     ["uk", urls.ua],
     ["x-default", urls.cz]
   ];
   for (const [hreflang, href] of values) {
+    if (!href) continue;
     const element = document.createElement("link");
     element.rel = "alternate";
     element.hreflang = hreflang;
