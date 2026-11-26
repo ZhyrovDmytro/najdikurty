@@ -4,14 +4,13 @@ import { ArticleContents, ArticleLayout } from "./article-layout";
 import articleImages from "./article-images.json";
 import priceChecksData from "./club-price-checks.json";
 import { lowestPrice } from "./pricing";
-import { czechCourtCount } from "./club-presentation";
+import { czechCourtCount, localizedClubPrice } from "./club-presentation";
 import clubs from "./club-facts.json";
 import sourceData from "./club-sources.json";
 import pages from "./editorial-content.json";
 import english from "./editorial-en.json";
 import ukrainian from "./editorial-ua.json";
 import copy from "./editorial-copy.json";
-import translatedPrices from "./editorial-prices.json";
 import sourceLabels from "./editorial-source-labels.json";
 import { type LanguageCode } from "./i18n";
 import { distanceInKilometers } from "./distance";
@@ -112,10 +111,27 @@ export function editorialImage(page: Editorial) {
   return generatedArticleImage(images[page.basePath], page.language);
 }
 
-export function ClubPriceEvidence({ slug, language = "cz" }: { slug: string; language?: LanguageCode }) {
+const cakoviceVisit = {
+  cz: ["Jak rezervovat v Čakovicích", "Padel Čakovice má dva kryté kurty v Jizerské ulici. V systému Padel Automat vyberte kurt a čas a před potvrzením zkontrolujte cenu.", "Rezervace Padel Automat", "Profil České padelové federace"],
+  en: ["How to book in Čakovice", "Padel Čakovice has two indoor courts on Jizerská Street. Choose a court and time in Padel Automat, then check the price before confirming.", "Padel Automat booking", "Czech Padel Federation profile"],
+  ua: ["Як забронювати корт у Чаковицях", "Padel Čakovice має два криті корти на вулиці Jizerská. Виберіть корт і час у системі Padel Automat та перевірте ціну перед підтвердженням.", "Бронювання через Padel Automat", "Профіль Чеської федерації паделу"]
+};
+
+export function ClubBookingNotes({ slug, language = "cz" }: { slug: string; language?: LanguageCode }) {
   const check = priceChecks[slug];
   const text = copy[language];
-  return <p className="editorialSection">{text.verified}: {check ? <><time dateTime={check.checkedAt}>{check.checkedAt}</time> · <a href={check.url}>{text.priceSource}</a></> : text.unverified}</p>;
+  const [heading, description, booking, federation] = cakoviceVisit[language];
+  return <>
+    {slug === "padel-cakovice" ? <section className="editorialSection">
+      <h2>{heading}</h2>
+      <p>{description}</p>
+      <ul>
+        <li><a href="https://padelautomat.isportsystem.cz/">{booking}</a></li>
+        <li><a href="https://czpadel.cz/kluby/sportstars/">{federation}</a></li>
+      </ul>
+    </section> : null}
+    <p className="editorialSection">{text.verified}: {check ? <><time dateTime={check.checkedAt}>{check.checkedAt}</time> · <a href={check.url}>{text.priceSource}</a></> : text.unverified}</p>
+  </>;
 }
 
 function editorialDate(language: LanguageCode, date = EDITORIAL_DATE) {
@@ -137,7 +153,7 @@ export function ClubEditorial({ slug }: { slug: string }) {
   if (!club) return null;
   const checked = sources[slug];
   return <div className="clubEditorial">
-    <ClubPriceEvidence slug={slug} />
+    <ClubBookingNotes slug={slug} />
     {checked ? <section className="editorialSection"><h2>Pro koho se {club.name} hodí</h2><p>{checked.description}</p>
       <p>Kontrola zdrojů: <time dateTime={checked.checkedAt}>31. 10. 2026</time>. {checked.verified}</p>
       <ul>{checked.sources.map(source => <li key={source.url}><a href={source.url}>{source.label}</a></li>)}</ul>
@@ -175,7 +191,7 @@ export function EditorialPage({ page }: { page: Editorial }) {
         {section.items ? <ol>{section.items.map(item => <li key={item}>{item}</li>)}</ol> : null}
       </section>)}
       {page.kind === "prices" ? <div className="editorialTable" tabIndex={0} role="region" aria-label={text.table}><table><caption>{text.caption}</caption><thead><tr><th scope="col">{text.club}</th><th scope="col">{text.courts}</th><th scope="col">{text.price}</th><th scope="col">MultiSport</th><th scope="col">{text.verified}</th></tr></thead><tbody>
-        {rows.map(club => <tr key={club.slug}><th scope="row"><a href={href(`/clubs/${club.slug}/`)}>{club.name}</a></th><td>{club.courtCount} {text.total}; {courtLabel(club, language)}</td><td>{language === "cz" ? club.priceInfo : (translatedPrices[language] as Record<string, string>)[club.slug]}</td><td>{multisportLabel(club, language)}</td><td>{priceVerified(club.slug) ? <><time dateTime={priceChecks[club.slug].checkedAt}>{priceChecks[club.slug].checkedAt}</time><br /><a href={priceChecks[club.slug].url}>{text.priceSource}</a></> : text.unverified}</td></tr>)}
+        {rows.map(club => <tr key={club.slug}><th scope="row"><a href={href(`/clubs/${club.slug}/`)}>{club.name}</a></th><td>{club.courtCount} {text.total}; {courtLabel(club, language)}</td><td>{localizedClubPrice(club, language)}</td><td>{multisportLabel(club, language)}</td><td>{priceVerified(club.slug) ? <><time dateTime={priceChecks[club.slug].checkedAt}>{priceChecks[club.slug].checkedAt}</time><br /><a href={priceChecks[club.slug].url}>{text.priceSource}</a></> : text.unverified}</td></tr>)}
       </tbody></table></div> : null}
       {page.kind === "hub" ? <section className="newsArticleSection"><h2>{text.choose}</h2><ul>{[["/padel-praha-ceny/", text.pricesLink], ["/clubs/", text.directoryLink], ["/padel-praha-multisport/", text.msLink], ["/kryty-padel-praha/", text.indoorLink], ["/padel-praha-podle-lokalit/", text.areasLink]].map(([path, label]) => <li key={path}><a href={href(path)}>{label}</a></li>)}</ul></section> : null}
       {page.kind === "prices" ? <section className="newsArticleSection"><h2>{text.sample}</h2><p>{priceSample(language)}</p></section> : null}

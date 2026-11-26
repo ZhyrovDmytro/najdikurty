@@ -84,8 +84,8 @@ import {
   newsPostPath,
   type NewsArticle
 } from "./news";
-import { ClubEditorial, ClubPriceEvidence, DataMethodology, EditorialPage, EditorialLinks, editorialClubs, EDITORIAL_PAGES, EDITORIAL_DATE, EDITORIAL_MODIFIED_DATE, editorialImage, editorialPath, type Editorial } from "./editorial";
-import { czechCourtCount, formatOpeningHours, matchesDirectoryFilters, courtTypeForSelectedClubs } from "./club-presentation";
+import { ClubEditorial, ClubBookingNotes, DataMethodology, EditorialPage, EditorialLinks, editorialClubs, EDITORIAL_PAGES, EDITORIAL_DATE, EDITORIAL_MODIFIED_DATE, editorialImage, editorialPath, type Editorial } from "./editorial";
+import { clubSearchDescription, czechCourtCount, formatOpeningHours, localizedClubPrice, matchesDirectoryFilters, courtTypeForSelectedClubs } from "./club-presentation";
 import { lowestPrice } from "./pricing";
 import clubFactsData from "./club-facts.json";
 import { AdvancedSearch } from "./advanced-search";
@@ -151,7 +151,7 @@ const SITE_ORIGIN = "https://hledejkurty.cz";
 const SERVICE_OPERATOR_NAME = "Dmytro Zhyrov";
 const SOCIAL_IMAGE_URL = `${SITE_ORIGIN}/social-card.png`;
 const DEFAULT_META_DESCRIPTION =
-  "Find free padel courts in Prague in one place. Compare availability, prices, court types, and Multisport, then book directly with the club.";
+  "Find available padel courts in Prague. Compare times, prices, indoor and outdoor courts, and MultiSport, then book directly with the club.";
 
 interface SeoMeta {
   canonicalUrl: string;
@@ -2894,7 +2894,8 @@ function DateCalendarPicker({
 
   return (
     <div className="datePicker" ref={pickerRef} onBlur={event => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
+      // Tapping a button can blur the focused day without moving focus to the tapped button.
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
     }} onKeyDown={event => {
       if (event.key === "Escape" && isOpen) {
         event.stopPropagation();
@@ -3097,7 +3098,7 @@ function ClubDetail({
               <FreshnessBadge availability={availability} />
               <span className="detailInfoRow priceInfoRow">
                 <WalletCards size={16} />
-                <span>{renderPriceInfo(formatPriceInfoText(club.priceInfo))}</span>
+                <span>{renderPriceInfo(localizedClubPrice(club, i18n.language as LanguageCode))}</span>
               </span>
             </div>
           </div>
@@ -3212,7 +3213,7 @@ function ClubDetail({
           <EmptyState title={t("club.noSlotsTitle")}>{t("club.noSlotsBody")}</EmptyState>
         )}
       </Card>
-      {i18n.language === "cz" ? <ClubEditorial slug={club.slug} /> : <ClubPriceEvidence slug={club.slug} language={i18n.language as LanguageCode} />}
+      {i18n.language === "cz" ? <ClubEditorial slug={club.slug} /> : <ClubBookingNotes slug={club.slug} language={i18n.language as LanguageCode} />}
     </>
   );
 }
@@ -3430,24 +3431,9 @@ function formatCourtNames(courts: string[]): string[] {
   return courts.map((court) => localizeCourtName(court, i18n.t("club.providerCourtPrefix")));
 }
 
-function formatPriceInfoText(priceInfo: string): string {
-  const language = i18n.language as LanguageCode;
-  const replacements: Array<[RegExp, string]> = [
-    [/1 h:/g, language === "ua" ? "1 год:" : "1 h:"],
-    [/Po-Pá/g, language === "en" ? "Mon-Fri" : language === "ua" ? "Пн-Пт" : "Po-Pá"],
-    [/víkend/g, language === "en" ? "weekend" : language === "ua" ? "вихідні" : "víkend"],
-    [/léto/g, language === "en" ? "summer" : language === "ua" ? "літо" : "léto"],
-    [/zima/g, language === "en" ? "winter" : language === "ua" ? "зима" : "zima"],
-    [/from/g, language === "en" ? "from" : language === "ua" ? "від" : "od"],
-    [/price not published/g, language === "en" ? "price not published" : language === "ua" ? "ціна не опублікована" : "cena nezveřejněna"]
-  ];
-
-  return replacements.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), priceInfo);
-}
-
 function renderPriceInfo(priceInfo: string) {
-  const pricePattern = /(\d+(?:-\d+)?\s*Kč)/g;
-  const exactPricePattern = /^\d+(?:-\d+)?\s*Kč$/;
+  const pricePattern = /(\d+(?:[-–]\d+)?\s*(?:Kč|CZK))/g;
+  const exactPricePattern = /^\d+(?:[-–]\d+)?\s*(?:Kč|CZK)$/;
   return priceInfo.split(pricePattern).map((part, index) =>
     exactPricePattern.test(part) ? (
       <strong className="priceValue" key={`${part}-${index}`}>
@@ -3688,21 +3674,11 @@ function seoTitle(page: Page, selectedClub: Club | null, language: LanguageCode,
 
   if (language === "cz") return "Volné padelové kurty Praha na jednom místě | HLEDEJKURTY";
   if (language === "ua") return "Вільні падел-корти Праги в одному місці | HLEDEJKURTY";
-  return "Free padel courts in Prague in one place | HLEDEJKURTY";
+  return "Available padel courts in Prague | HLEDEJKURTY";
 }
 
 function seoDescription(page: Page, selectedClub: Club | null, language: LanguageCode, selectedArticle: NewsArticle | null): string {
-  if (selectedClub) {
-    const minPrice = lowestPrice(selectedClub.priceInfo);
-    const price = Number.isFinite(minPrice) ? formatCzkPerHour(minPrice) : "—";
-    if (language === "cz") {
-      return `${selectedClub.name}: ${czechCourtCount(selectedClub.courtCount)}, ${selectedClub.address}. Zkontrolujte volné časy, cenu od ${price} a rezervujte přes oficiální systém.`;
-    }
-    if (language === "ua") {
-      return `${selectedClub.name}: ${selectedClub.courtCount} падел-корти, ${selectedClub.address}. Перевірте вільні часи, ціну від ${price} і бронюйте в офіційній системі.`;
-    }
-    return `${selectedClub.name}: ${selectedClub.courtCount} padel courts, ${selectedClub.address}. Check available times, prices from ${price}, and book through the official system.`;
-  }
+  if (selectedClub) return clubSearchDescription(selectedClub, language);
 
   if (page === "allClubs") {
     if (language === "cz") {

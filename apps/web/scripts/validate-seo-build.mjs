@@ -21,6 +21,7 @@ try {
 const titles = new Map();
 const appSource = await readFile(path.join(appDir, "src/main.tsx"), "utf8");
 const catalog = JSON.parse(await readFile(path.join(appDir, "src/club-facts.json"), "utf8"));
+const localizedPrices = JSON.parse(await readFile(path.join(appDir, "src/editorial-prices.json"), "utf8"));
 const editorialPages = JSON.parse(await readFile(path.join(appDir, "src/editorial-content.json"), "utf8"));
 const articleImages = JSON.parse(await readFile(path.join(appDir, "src/article-images.json"), "utf8"));
 const sourceClubSlugs = new Set(catalog.map(club => club.slug));
@@ -187,9 +188,18 @@ for (const location of locations) {
     check(/<time[^>]+datetime="2026-10-31"/i.test(html), `${location} has no visible content date`);
     check(html.includes(editorialCopy[languagePrefix === "cs" ? "cz" : languagePrefix].sources), `${location} has no source section`);
   }
+  if (url.pathname === "/en/") {
+    check(title.includes("Available padel courts"), `${location} title must describe availability clearly`);
+    check(!/free padel courts/i.test(initialContent + description), `${location} implies free-of-charge courts`);
+  }
   if (basePath.startsWith("/clubs/") && basePath !== "/clubs/") {
     const club = sourceClubs.get(basePath.split("/")[2]);
-    check(html.includes(club.priceInfo.replaceAll("&", "&amp;").replaceAll('"', "&quot;")), `${location} is missing the shared catalog price`);
+    const price = languagePrefix === "cs" ? club.priceInfo : localizedPrices[languagePrefix][club.slug];
+    check(Boolean(price) && initialContent.includes(price.replaceAll("&", "&amp;").replaceAll('"', "&quot;")), `${location} is missing its localized catalog price`);
+    if (club.slug === "padel-cakovice") {
+      check(initialContent.includes('href="https://czpadel.cz/kluby/sportstars/"'), `${location} is missing the federation venue source`);
+      check(initialContent.includes('href="tel:+420608033177"'), `${location} is missing the booking system’s published phone number`);
+    }
     check(title.includes(club.locality), `${location} club title omits its location`);
     check(initialContent.includes('class="breadcrumbs"'), `${location} has no visible breadcrumbs`);
     if (languagePrefix === "cs") check(!/\b(?:indoor courts?|outdoor courts?|single court)\b/.test(initialContent), `${location} leaks English court labels`);
