@@ -264,6 +264,7 @@ interface LoadProgress {
 }
 
 interface AvailabilityLoadOptions {
+  source?: "manual" | "quick_search" | "saved_search" | "refresh";
   customEndTime?: string | null;
   customStartTime?: string | null;
   date?: string;
@@ -456,6 +457,9 @@ function App() {
         .map(club => ({ club, day, window }));
     });
     const loadId = ++loadSequenceRef.current;
+    const startedAt = performance.now();
+    let failedChecks = 0;
+    let loadFailed = false;
     setIsLoading(true);
     setAvailabilityByClub({});
     setAvailabilityByDate({});
@@ -482,6 +486,7 @@ function App() {
     }
     function fail(clubs: Club[], day: string, error: unknown) {
       if (loadSequenceRef.current !== loadId) return;
+      failedChecks += clubs.length;
       const reason = `${day}: ${error instanceof Error ? error.message : t("availability.failedLoad")}`;
       setFailedClubs(current => [...current, ...clubs.map(club => ({ club, reason, date: day }))]);
     }
@@ -519,9 +524,23 @@ function App() {
         });
       }
     } catch (error) {
+      loadFailed = true;
       if (loadSequenceRef.current === loadId) setLoadError(error instanceof Error ? error.message : t("availability.failedLoad"));
     } finally {
-      if (loadSequenceRef.current === loadId) setIsLoading(false);
+      if (loadSequenceRef.current === loadId) {
+        setIsLoading(false);
+        captureEvent("availability_load_finished", {
+          source: options.source ?? "club_detail",
+          backend: USE_DATABASE_SEARCH ? "database" : "availability",
+          club_slug: searchSelectedClubSlug,
+          club_count: targetClubs.length,
+          day_count: dates.length,
+          check_count: jobs.length,
+          failed_check_count: failedChecks,
+          load_failed: loadFailed,
+          elapsed_ms: Math.round(performance.now() - startedAt)
+        });
+      }
     }
   }
 
@@ -871,7 +890,7 @@ function App() {
         if (!response.ok) throw new Error(payload.error ?? `Refresh status failed (${response.status})`);
         if (hasManualRefreshCompleted(payload.results, clubSlugs, requestedAt)) {
           if (manualRefreshSequenceRef.current !== refreshSequence) return;
-          await loadAvailability();
+          await loadAvailability({ source: "refresh" });
           if (manualRefreshSequenceRef.current !== refreshSequence) return;
           setIsManualRefreshWaiting(false);
           setManualRefreshTone("success");
@@ -894,16 +913,22 @@ function App() {
     }
   }
 
+  const lastAnalyticsPath = useRef<string | null>(null);
   useEffect(() => {
+    if (!isAnalyticsEnabled()) {
+      lastAnalyticsPath.current = null;
+      return;
+    }
+    const path = window.location.pathname;
+    if (lastAnalyticsPath.current === path) return;
+    lastAnalyticsPath.current = path;
     capturePageView({
-      analytics_enabled: isAnalyticsEnabled(),
       club_slug: selectedClubSlug,
       article_slug: selectedArticleSlug,
       date: page === "clubs" ? date : undefined,
       language,
       page,
-      path: window.location.pathname,
-      search: window.location.search
+      path
     });
   }, [analyticsConsent, date, language, page, selectedArticleSlug, selectedClubSlug, selectedEditorialPath]);
 
@@ -934,7 +959,7 @@ function App() {
         });
         setHasSearchedAvailability(true);
         void requestLocationForDistances();
-        void loadAvailability();
+        void loadAvailability({ source: "manual" });
       }}
       type="button"
       variant="primary"
@@ -1450,6 +1475,7 @@ function App() {
     </main>
   );
 
+    captureEvent("saved_search_applied");
   function applySavedSearch(preferences: SearchPreferences) {
     setDate(preferences.date);
     setEndDate(preferences.endDate);
@@ -1465,6 +1491,7 @@ function App() {
     writeUrl({ date: preferences.date, clubSlug: null, mode: "replace" });
     void requestLocationForDistances();
     void loadAvailability({
+      source: "saved_search",
       date: preferences.date,
       endDate: preferences.endDate,
       clubSlugs: preferences.clubSlugs,
@@ -1528,6 +1555,7 @@ function App() {
     void requestLocationForDistances();
     writeUrl({ date: nextSelectableDate, clubSlug: null, mode: "replace" });
     void loadAvailability({
+      source: "quick_search",
       customEndTime: nextEndTime,
       customStartTime: nextStartTime,
       date: nextSelectableDate,

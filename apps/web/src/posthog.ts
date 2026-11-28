@@ -6,31 +6,42 @@ import {
   type AnalyticsConsent
 } from "./analytics-consent";
 
-const ANALYTICS_LOAD_DELAY_MS = 8_000;
 const posthogKey = import.meta.env.VITE_POSTHOG_KEY;
 const posthogHost = import.meta.env.VITE_POSTHOG_HOST ?? "https://eu.i.posthog.com";
 const isConfigured = typeof posthogKey === "string" && posthogKey.length > 0 && !shouldSkipAnalytics();
-let posthogClientPromise: Promise<PostHog> | undefined;
+let posthogClientPromise: Promise<PostHog | undefined> | undefined;
 clearLegacyPosthogStorage();
 let analyticsConsent = readAnalyticsConsent();
+let consentVersion = 0;
 
-function getPosthogClient(): Promise<PostHog> | undefined {
+function getPosthogClient(): Promise<PostHog | undefined> | undefined {
   if (!isConfigured || analyticsConsent !== "granted") return undefined;
 
-  posthogClientPromise ??= deferAnalyticsStartup()
-    .then(() => import("posthog-js/dist/module.slim.no-external"))
-    .then(({ default: posthog }) => {
+  posthogClientPromise ??= Promise.all([
+    import("posthog-js/dist/module.slim.no-external"),
+    import("posthog-js/dist/extension-bundles"),
+    import("posthog-js/dist/web-vitals")
+  ])
+    .then(([{ default: posthog }, { AnalyticsExtensions }]) => {
+      if (!isAnalyticsEnabled()) {
+        posthogClientPromise = undefined;
+        return undefined;
+      }
+
       posthog.init(posthogKey, {
+        __extensionClasses: { webVitalsAutocapture: AnalyticsExtensions.webVitalsAutocapture },
         advanced_disable_feature_flags: true,
         advanced_disable_feature_flags_on_first_load: true,
         advanced_disable_flags: true,
         api_host: posthogHost,
         autocapture: false,
+        before_send: (event) => isAnalyticsEnabled() ? event : null,
         capture_dead_clicks: false,
         capture_exceptions: false,
         capture_heatmaps: false,
+        capture_pageleave: true,
         capture_pageview: false,
-        capture_performance: false,
+        capture_performance: { web_vitals: true },
         disable_external_dependency_loading: true,
         disable_session_recording: true,
         disable_surveys: true,
@@ -43,6 +54,10 @@ function getPosthogClient(): Promise<PostHog> | undefined {
       });
 
       return posthog;
+    })
+    .catch(() => {
+      posthogClientPromise = undefined;
+      return undefined;
     });
 
   return posthogClientPromise;
@@ -62,52 +77,20 @@ function shouldSkipAnalytics(): boolean {
   return doNotTrack || isBotOrAudit;
 }
 
-async function deferAnalyticsStartup(): Promise<void> {
-  await waitForWindowLoad();
-  await delay(ANALYTICS_LOAD_DELAY_MS);
-  await runWhenIdle();
-}
-
-function waitForWindowLoad(): Promise<void> {
-  if (document.readyState === "complete") return Promise.resolve();
-
-  return new Promise((resolve) => {
-    window.addEventListener("load", () => resolve(), { once: true });
-  });
-}
-
-function delay(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
-}
-
-function runWhenIdle(): Promise<void> {
-  return new Promise((resolve) => {
-    const browserWindow = window as Window & {
-      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
-    };
-
-    if (browserWindow.requestIdleCallback) {
-      browserWindow.requestIdleCallback(() => resolve(), { timeout: 2_000 });
-      return;
-    }
-
-    window.setTimeout(resolve, 250);
-  });
-}
-
 if (!isConfigured && import.meta.env.DEV) {
   console.info("PostHog is disabled. Set VITE_POSTHOG_KEY to enable analytics.");
 }
 
 export function captureEvent(name: string, properties?: Properties): void {
   if (!isAnalyticsEnabled()) return;
+  const version = consentVersion;
   void getPosthogClient()?.then((posthog) => {
-    if (analyticsConsent === "granted") posthog.capture(name, properties);
+    if (version === consentVersion && isAnalyticsEnabled()) posthog?.capture(name, properties);
   });
 }
 
 export function capturePageView(properties?: Properties): void {
-  captureEvent("$pageview", properties);
+  captureEvent("$pageview", { $current_url: window.location.href, ...properties });
 }
 
 export function isAnalyticsEnabled(): boolean {
@@ -119,6 +102,7 @@ export function isAnalyticsAvailable(): boolean {
 }
 
 export function setAnalyticsConsent(consent: AnalyticsConsent): void {
+  if (analyticsConsent !== consent) consentVersion += 1;
   analyticsConsent = consent;
   writeAnalyticsConsent(consent);
 
@@ -126,5 +110,5 @@ export function setAnalyticsConsent(consent: AnalyticsConsent): void {
     return;
   }
 
-  void posthogClientPromise?.then((posthog) => posthog.reset(true));
+  void posthogClientPromise?.then((posthog) => posthog?.reset(true));
 }

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ArrowUpRight, Bookmark, Trash2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "./ui";
+import { captureEvent } from "./posthog";
 import { normalizeSearchPreferences, type SearchPreferences } from "./search-preferences";
 import { readSavedSearches, savedSearchNameError, writeSavedSearches, type SavedSearch } from "./saved-searches";
 import type { LanguageCode } from "./i18n";
@@ -151,6 +152,7 @@ export function SavedSearchesPanel({ params, defaults, maximumDate, clubs, langu
       const entry = { id: editing?.id ?? crypto.randomUUID(), name, params: { ...params, clubSlugs: [...params.clubSlugs] } };
       const next = editing ? searches.map(search => search.id === editing.id ? entry : search) : [entry, ...searches];
       if (!persist(next)) return false;
+      captureEvent("saved_search_saved", { action: editing ? "updated" : "created" });
       setActiveId(entry.id); setDeleted(null); closeSave();
       onMessage(t("savedSearches.saved", { name }));
       return true;
