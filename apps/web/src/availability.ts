@@ -3,10 +3,16 @@ export interface TimeRange {
   end: string;
 }
 
+interface SlotDetails {
+  bookingUrl?: string;
+  price?: number;
+  currency?: string;
+}
+
 export interface CourtAvailability {
   court: string;
   blocks: Array<TimeRange & { status: "occupied" | "lesson" | "closed"; label?: string }>;
-  freeSlots: TimeRange[];
+  freeSlots: Array<TimeRange & SlotDetails>;
 }
 
 export interface AvailabilityResult {
@@ -28,9 +34,8 @@ export interface AvailabilityResult {
   };
 }
 
-export interface BookableSlot extends TimeRange {
+export interface BookableSlot extends TimeRange, SlotDetails {
   courts: string[];
-  bookingUrl?: string;
 }
 
 export const SLOT_STEP_MINUTES = 30;
@@ -107,7 +112,11 @@ function buildExactDurationSlots(courts: CourtAvailability[], courtsNeeded: numb
   for (const court of courts) {
     for (const freeSlot of court.freeSlots) {
       const key = `${freeSlot.start}-${freeSlot.end}`;
-      const slot = slotsByRange.get(key) ?? { ...freeSlot, courts: [] };
+      const { start, end } = freeSlot;
+      const slot = slotsByRange.get(key) ?? {
+        ...(courtsNeeded === 1 ? freeSlot : { start, end }),
+        courts: []
+      };
       slot.courts.push(court.court);
       slotsByRange.set(key, slot);
     }

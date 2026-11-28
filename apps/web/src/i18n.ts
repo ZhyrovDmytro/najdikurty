@@ -104,6 +104,9 @@ export const resources = {
         endDate: "Through date"
       },
       actions: {
+        bookAtClub: "Book at club",
+        showDetails: "Details",
+        hideDetails: "Hide details",
         book: "Book",
         cancel: "Cancel",
         closeMenu: "Close menu",
@@ -125,7 +128,8 @@ export const resources = {
         showSlots: "Show slots",
         switchToDarkMode: "Switch to dark mode",
         switchToLightMode: "Switch to light mode",
-        searchAvailability: "Find available times"
+        searchAvailability: "Find available times",
+        searchingAvailability: "Checking availability…"
       },
       share: {
         title: "Available padel courts",
@@ -358,6 +362,9 @@ export const resources = {
         weekend: "Weekend"
       },
       sort: {
+        distance: "Nearest to me",
+        locationRequesting: "Getting your location…",
+        locationUnavailable: "Location unavailable. Using your previous sort.",
         highestPrice: "Highest price",
         indoorFirst: "Indoor first",
         labelClubs: "Sort clubs",
@@ -419,6 +426,9 @@ export const resources = {
         endDate: "До дати включно"
       },
       actions: {
+        bookAtClub: "Бронювати в клубі",
+        showDetails: "Деталі",
+        hideDetails: "Сховати деталі",
         book: "Бронювати",
         cancel: "Скасувати",
         closeMenu: "Закрити меню",
@@ -440,7 +450,8 @@ export const resources = {
         showSlots: "Показати слоти",
         switchToDarkMode: "Перемкнути на темну тему",
         switchToLightMode: "Перемкнути на світлу тему",
-        searchAvailability: "Знайти вільний час"
+        searchAvailability: "Знайти вільний час",
+        searchingAvailability: "Перевіряємо доступність…"
       },
       share: {
         title: "Доступні корти для паделу",
@@ -673,6 +684,9 @@ export const resources = {
         weekend: "Вихідні"
       },
       sort: {
+        distance: "Найближчі до мене",
+        locationRequesting: "Визначаємо ваше місцезнаходження…",
+        locationUnavailable: "Геолокація недоступна. Застосовано попереднє сортування.",
         highestPrice: "Найвища ціна",
         indoorFirst: "Спочатку в залі",
         labelClubs: "Сортувати клуби",
@@ -734,6 +748,9 @@ export const resources = {
         endDate: "Do data včetně"
       },
       actions: {
+        bookAtClub: "Rezervovat u klubu",
+        showDetails: "Podrobnosti",
+        hideDetails: "Skrýt podrobnosti",
         book: "Rezervovat",
         cancel: "Zrušit",
         closeMenu: "Zavřít menu",
@@ -755,7 +772,8 @@ export const resources = {
         showSlots: "Zobrazit časy",
         switchToDarkMode: "Přepnout na tmavý režim",
         switchToLightMode: "Přepnout na světlý režim",
-        searchAvailability: "Najít volné časy"
+        searchAvailability: "Najít volné časy",
+        searchingAvailability: "Ověřujeme dostupnost…"
       },
       share: {
         title: "Dostupné padelové kurty",
@@ -988,6 +1006,9 @@ export const resources = {
         weekend: "Víkend"
       },
       sort: {
+        distance: "Nejblíže ke mně",
+        locationRequesting: "Zjišťujeme vaši polohu…",
+        locationUnavailable: "Poloha není dostupná. Používáme předchozí řazení.",
         highestPrice: "Nejvyšší cena",
         indoorFirst: "V hale nejdřív",
         labelClubs: "Řadit kluby",

@@ -6,6 +6,14 @@ import sourceLabels from "./editorial-source-labels.json";
 import clubs from "./club-facts.json";
 
 describe("SEO editorial pages", () => {
+  it("links each MultiSport guide to its localized filtered search twice", () => {
+    for (const page of EDITORIAL_PAGES.filter(page => page.kind === "multisport")) {
+      const home = page.language === "cz" ? "/" : `/${page.language}/`;
+      const html = renderToStaticMarkup(<EditorialPage page={page} />);
+      expect(html.split(`href="${home}?multisport=1"`)).toHaveLength(3);
+    }
+  });
+
   it("keeps published URLs unique and renders sourced, dated content", () => {
     expect(new Set(EDITORIAL_PAGES.map(page => page.path)).size).toBe(EDITORIAL_PAGES.length);
     for (const page of EDITORIAL_PAGES) {

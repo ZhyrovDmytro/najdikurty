@@ -1,3 +1,4 @@
+import { buildBookableSlots } from "./availability";
 import { describe, expect, it } from "vitest";
 import { databaseSearchToAvailabilityByClub, fetchDatabaseSearchWithRetry } from "./database-search";
 
@@ -10,6 +11,8 @@ describe("databaseSearchToAvailabilityByClub", () => {
         startsAt: "2026-08-22T08:00:00.000Z",
         endsAt: "2026-08-22T09:00:00.000Z",
         bookingUrl: "https://example.test/book",
+        price: 450,
+        currency: "CZK",
         lastCheckedAt: "2026-08-22T07:55:00.000Z",
         freshness: "fresh"
       }]
@@ -19,6 +22,10 @@ describe("databaseSearchToAvailabilityByClub", () => {
       dayRangeByClub: { "club-1": { start: "08:00", end: "22:00" } }
     });
 
+    expect(buildBookableSlots(result["club-1"], 60, 1)).toEqual([{
+      start: "10:00", end: "11:00", courts: ["Kurt 1"],
+      bookingUrl: "https://example.test/book", price: 450, currency: "CZK"
+    }]);
     expect(result["club-1"]).toMatchObject({
       date: "2026-08-22",
       dayRange: { start: "08:00", end: "22:00" },

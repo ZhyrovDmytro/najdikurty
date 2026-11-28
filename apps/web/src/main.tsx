@@ -113,6 +113,7 @@ const USE_DATABASE_SEARCH = import.meta.env.VITE_USE_DATABASE_SEARCH === "true";
 type Page = "editorial" | "clubs" | "allClubs" | "news" | "about" | "privacy" | "terms" | "cookies";
 const initialRoute = routeFromLocation(window.location.pathname, initialParams);
 const initialPage: Page = initialRoute.page;
+const initialMultisportSearch = initialPage === "clubs" && !initialRoute.clubSlug && initialParams.get("multisport") === "1";
 type CourtType = "indoor" | "outdoor";
 type CourtTypeFilter = CourtType | "all";
 type FindCourtSort = "name" | "priceAsc" | "priceDesc" | "multisport" | "indoor" | "outdoor";
@@ -265,7 +266,8 @@ interface LoadProgress {
 }
 
 interface AvailabilityLoadOptions {
-  source?: "manual" | "quick_search" | "saved_search" | "refresh";
+  source?: "manual" | "quick_search" | "saved_search" | "multisport_guide" | "refresh";
+  courtsNeeded?: number;
   customEndTime?: string | null;
   customStartTime?: string | null;
   date?: string;
@@ -361,21 +363,22 @@ async function runWithConcurrency<T>(
 function App() {
   const { t } = useTranslation();
   const [page, setPage] = useState<Page>(initialPage);
-  const [date, setDate] = useState(initialParams.has("date") ? today : savedSearch.date);
-  const [endDate, setEndDate] = useState(initialParams.has("date") && today !== savedSearch.date ? today : savedSearch.endDate);
-  const [searchClubSlugs, setSearchClubSlugs] = useState(FETCHABLE_CLUBS.filter(club => savedSearch.clubSlugs.includes(club.slug) && clubMatchesCourtType(club, savedSearch.courtType) && (!savedSearch.multisportOnly || club.acceptsMultisport === true)).map(club => club.slug));
-  const [searchMultisportOnly, setSearchMultisportOnly] = useState(savedSearch.multisportOnly);
+  const startingSearch = initialMultisportSearch ? { ...defaultSearch, date: today, endDate: today, multisportOnly: true } : savedSearch;
+  const [date, setDate] = useState(initialParams.has("date") ? today : startingSearch.date);
+  const [endDate, setEndDate] = useState(initialParams.has("date") && today !== startingSearch.date ? today : startingSearch.endDate);
+  const [searchClubSlugs, setSearchClubSlugs] = useState(FETCHABLE_CLUBS.filter(club => startingSearch.clubSlugs.includes(club.slug) && clubMatchesCourtType(club, startingSearch.courtType) && (!startingSearch.multisportOnly || club.acceptsMultisport === true)).map(club => club.slug));
+  const [searchMultisportOnly, setSearchMultisportOnly] = useState(startingSearch.multisportOnly);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [savedSearchesOpen, setSavedSearchesOpen] = useState(false);
   const [saveSearchOpen, setSaveSearchOpen] = useState(false);
   const [searchMessage, setSearchMessage] = useState<string | null>(null);
   const [availabilityByDate, setAvailabilityByDate] = useState<Record<string, AvailabilityByClub>>({});
   const [searchedDates, setSearchedDates] = useState<string[]>([]);
-  const [courtsNeeded, setCourtsNeeded] = useState(savedSearch.courtsNeeded);
-  const [duration, setDuration] = useState(savedSearch.duration);
-  const [courtTypeFilter, setCourtTypeFilter] = useState<CourtTypeFilter>(savedSearch.courtType);
-  const [customStartTime, setCustomStartTime] = useState<string | null>(savedSearch.startTime);
-  const [customEndTime, setCustomEndTime] = useState<string | null>(savedSearch.endTime);
+  const [courtsNeeded, setCourtsNeeded] = useState(startingSearch.courtsNeeded);
+  const [duration, setDuration] = useState(startingSearch.duration);
+  const [courtTypeFilter, setCourtTypeFilter] = useState<CourtTypeFilter>(startingSearch.courtType);
+  const [customStartTime, setCustomStartTime] = useState<string | null>(startingSearch.startTime);
+  const [customEndTime, setCustomEndTime] = useState<string | null>(startingSearch.endTime);
   const [now, setNow] = useState(() => new Date());
   const [availabilityByClub, setAvailabilityByClub] = useState<AvailabilityByClub>({});
   const [selectedClubSlug, setSelectedClubSlug] = useState<string | null>(initialPage === "clubs" ? initialRoute.clubSlug : null);
@@ -405,6 +408,8 @@ function App() {
     initialPage === "clubs" && Boolean(initialRoute.clubSlug)
   );
   const [userCoordinates, setUserCoordinates] = useState<Coordinates | null>(null);
+  const startedMultisportSearch = useRef(false);
+  const [sortByDistance, setSortByDistance] = useState(false);
   const [locationStatus, setLocationStatus] = useState<LocationStatus>("idle");
   const [analyticsConsent, setAnalyticsConsentState] = useState<AnalyticsConsent | null>(() => readAnalyticsConsent());
   const [isCookieSettingsOpen, setIsCookieSettingsOpen] = useState(false);
@@ -443,6 +448,7 @@ function App() {
     const searchSelectedClubSlug = hasOption("selectedClubSlug") ? options.selectedClubSlug ?? null : selectedClubSlug;
     const searchCourtTypeFilter = options.courtTypeFilter ?? courtTypeFilter;
     const searchDuration = options.duration ?? duration;
+    const searchCourtsNeeded = options.courtsNeeded ?? courtsNeeded;
     const searchEndDate = options.endDate ?? (options.date ? searchDate : endDate);
     const searchClubs = options.clubSlugs ?? searchClubSlugs;
     const searchMultisport = options.multisportOnly ?? searchMultisportOnly;
@@ -459,8 +465,20 @@ function App() {
     });
     const loadId = ++loadSequenceRef.current;
     const startedAt = performance.now();
+    const matchingClubs = new Set<string>();
+    let matchingSlotCount = 0;
     let failedChecks = 0;
     let loadFailed = false;
+    if (options.source && options.source !== "refresh") {
+      captureEvent("availability_searched", {
+        source: options.source,
+        court_type: searchCourtTypeFilter,
+        date: searchDate,
+        duration_minutes: searchDuration,
+        selected_club: searchSelectedClubSlug !== null,
+        multisport_only: searchMultisport
+      });
+    }
     setIsLoading(true);
     setAvailabilityByClub({});
     setAvailabilityByDate({});
@@ -473,6 +491,12 @@ function App() {
 
     function storeDay(day: string, availability: AvailabilityByClub) {
       if (loadSequenceRef.current !== loadId) return;
+      const window = effectiveTimeWindowForDate(day, searchStartTime, searchEndTime, now);
+      for (const [slug, result] of Object.entries(availability)) {
+        const slots = buildBookableSlots(result, searchDuration, searchCourtsNeeded, window, now);
+        if (slots.length > 0) matchingClubs.add(slug);
+        matchingSlotCount += slots.length;
+      }
       setAvailabilityByDate(current => ({ ...current, [day]: { ...current[day], ...availability } }));
       if (day === searchDate) setAvailabilityByClub(current => ({ ...current, ...availability }));
     }
@@ -538,6 +562,9 @@ function App() {
           day_count: dates.length,
           check_count: jobs.length,
           failed_check_count: failedChecks,
+          matching_club_count: matchingClubs.size,
+          matching_slot_count: matchingSlotCount,
+          multisport_only: searchMultisport,
           load_failed: loadFailed,
           elapsed_ms: Math.round(performance.now() - startedAt)
         });
@@ -548,6 +575,7 @@ function App() {
   async function requestLocationForDistances() {
     if (userCoordinates || locationStatus !== "idle") return;
     if (!navigator.geolocation) {
+      captureEvent("location_permission_result", { result: "unavailable" });
       setLocationStatus("unavailable");
       return;
     }
@@ -571,6 +599,13 @@ function App() {
     if (!selectedClubSlug) return;
     void loadAvailability();
   }, [courtTypeFilter, date, duration, customStartTime, customEndTime, page, selectedClubSlug]);
+
+  useEffect(() => {
+    if (!initialMultisportSearch || startedMultisportSearch.current) return;
+    startedMultisportSearch.current = true;
+    setHasSearchedAvailability(true);
+    void loadAvailability({ source: "multisport_guide" });
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
@@ -640,7 +675,7 @@ function App() {
     const urlDate = new URLSearchParams(window.location.search).get("date");
     const nextSelectableDate = selectableDate(urlDate, currentPragueDate);
     if (page === "clubs" && urlDate && urlDate !== nextSelectableDate) {
-      writeUrl({ date: nextSelectableDate, clubSlug: selectedClubSlug, mode: "replace" });
+      writeUrl({ date: nextSelectableDate, clubSlug: selectedClubSlug, mode: "replace", multisport: !selectedClubSlug && searchMultisportOnly });
     }
   }, []);
 
@@ -650,7 +685,7 @@ function App() {
 
     setDate(nextSelectableDate);
     if (page === "clubs") {
-      writeUrl({ date: nextSelectableDate, clubSlug: selectedClubSlug, mode: "replace" });
+      writeUrl({ date: nextSelectableDate, clubSlug: selectedClubSlug, mode: "replace", multisport: !selectedClubSlug && searchMultisportOnly });
     }
   }, [currentPragueDate, date, page, selectedClubSlug]);
 
@@ -743,18 +778,18 @@ function App() {
       if (!availability || !clubMatchesCourtType(club, courtTypeFilter)) return [];
       const bookableSlots = buildBookableSlots(availability, duration, courtsNeeded, effectiveTimeWindowForDate(day, customStartTime, customEndTime, now), now);
       return bookableSlots.length ? [{ club, availability, bookableSlots }] : [];
-    }), findCourtSort
+    }), findCourtSort, sortByDistance ? userCoordinates : null
   ) }));
   const isRangeSearch = !selectedClub && searchedDates.length > 1;
   const visibleClubResults = sortClubResults(
     clubResults.filter((result) => result.bookableSlots.length > 0 && clubMatchesCourtType(result.club, courtTypeFilter)),
-    findCourtSort
+    findCourtSort, sortByDistance ? userCoordinates : null
   );
   const selectedSlots =
     selectedClub && selectedAvailability && clubMatchesCourtType(selectedClub, courtTypeFilter)
       ? buildBookableSlots(selectedAvailability, duration, courtsNeeded, timeWindow, now).map((slot) => ({
           ...slot,
-          bookingUrl: selectedClub.bookingUrl(selectedAvailability.date)
+          bookingUrl: slot.bookingUrl ?? selectedClub.bookingUrl(selectedAvailability.date)
         }))
       : [];
   const shareableSlots: ShareableSlot[] = selectedClub
@@ -952,14 +987,7 @@ function App() {
       disabled={isLoading || searchClubSlugs.length === 0 || searchTimeError}
       icon={isLoading ? <RefreshCw className="refreshSpinner" size={18} /> : <SearchCheck size={18} />}
       onClick={() => {
-        captureEvent("availability_searched", {
-          court_type: courtTypeFilter,
-          date,
-          duration_minutes: duration,
-          selected_club: selectedClubSlug !== null
-        });
         setHasSearchedAvailability(true);
-        void requestLocationForDistances();
         void loadAvailability({ source: "manual" });
       }}
       type="button"
@@ -967,6 +995,30 @@ function App() {
     >
       {t("actions.searchAvailability")}
     </Button>
+  );
+  const courtsNeededField = (
+    <Field icon={<UsersRound size={16} />} label={t("club.needed")} className="searchField">
+      <Select
+        value={courtsNeeded}
+        onChange={(event) => {
+          const nextCourtsNeeded = Number(event.target.value);
+          captureEvent("filters_changed", {
+            club_slug: selectedClubSlug,
+            date,
+            filter: "courts_needed",
+            value: nextCourtsNeeded
+          });
+          invalidateSearch();
+          setCourtsNeeded(nextCourtsNeeded);
+        }}
+      >
+        {Array.from({ length: maxCourtCount }, (_, index) => index + 1).map((count) => (
+          <option value={count} key={count}>
+            {i18n.language === "cz" ? czechCourtCount(count) : <>{count} {t("club.court", { count })}</>}
+          </option>
+        ))}
+      </Select>
+    </Field>
   );
   const quickSearchOptions = [
     {
@@ -997,14 +1049,20 @@ function App() {
         <Select
           aria-label={t("sort.labelMatching")}
           className="resultSortSelect"
-          value={findCourtSort}
+          value={sortByDistance ? "distance" : findCourtSort}
           onChange={(event) => {
-            const nextSort = event.target.value as FindCourtSort;
+            const nextSort = event.target.value;
             captureEvent("matching_clubs_sorted", { sort: nextSort });
-            setFindCourtSort(nextSort);
+            setSortByDistance(nextSort === "distance");
+            if (nextSort === "distance") {
+              void requestLocationForDistances();
+            } else {
+              setFindCourtSort(nextSort as FindCourtSort);
+            }
           }}
         >
           <option value="name">{t("sort.name")}</option>
+          <option value="distance">{t("sort.distance")}</option>
           <option value="priceAsc">{t("sort.lowestPrice")}</option>
           <option value="priceDesc">{t("sort.highestPrice")}</option>
           <option value="multisport">{t("sort.multisport")}</option>
@@ -1012,6 +1070,11 @@ function App() {
           <option value="outdoor">{t("sort.outdoorFirst")}</option>
         </Select>
       </div>
+      {sortByDistance && !userCoordinates ? (
+        <span className="resultLocationStatus" role="status">
+          {t(locationStatus === "requesting" ? "sort.locationRequesting" : "sort.locationUnavailable")}
+        </span>
+      ) : null}
       {visibleClubSlugs.length > 0 ? (
         <Button
           aria-pressed={isSlotSelectionMode}
@@ -1241,28 +1304,38 @@ function App() {
             ))}
           </Select>
         </Field>
-        <Field icon={<UsersRound size={16} />} label={t("club.needed")} className="searchField">
-          <Select
-            value={courtsNeeded}
-            onChange={(event) => {
-              const nextCourtsNeeded = Number(event.target.value);
-              captureEvent("filters_changed", {
-                club_slug: selectedClubSlug,
-                date,
-                filter: "courts_needed",
-                value: nextCourtsNeeded
-              });
-              invalidateSearch();
-              setCourtsNeeded(nextCourtsNeeded);
-            }}
-          >
-            {Array.from({ length: maxCourtCount }, (_, index) => index + 1).map((count) => (
-              <option value={count} key={count}>
-                {i18n.language === "cz" ? czechCourtCount(count) : <>{count} {t("club.court", { count })}</>}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        {selectedClub ? courtsNeededField : null}
+        {selectedClub ? (
+          <Field icon={<CloudSun size={16} />} label={t("club.courtType")} className="searchField searchField-courtType">
+            <Select
+              value={courtTypeFilter}
+              onChange={(event) => updateCourtType(event.target.value as CourtTypeFilter)}
+            >
+              <option value="all">{t("club.allCourts")}</option>
+              <option value="indoor">{t("club.indoor")}</option>
+              <option value="outdoor">{t("club.outdoor")}</option>
+            </Select>
+          </Field>
+        ) : (
+          <fieldset className="searchField searchCourtTypes">
+            <legend className="uiFieldLabel">{t("club.courtType")}</legend>
+            <div className="searchCourtTypeOptions">
+              {(["all", "indoor", "outdoor"] as const).map((type) => (
+                <label key={type}>
+                  <input
+                    className="visuallyHidden"
+                    type="radio"
+                    name="search-court-type"
+                    value={type}
+                    checked={courtTypeFilter === type}
+                    onChange={() => updateCourtType(type)}
+                  />
+                  <span>{t(type === "all" ? "club.allCourts" : `club.${type}`)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <Field icon={<SlidersHorizontal size={16} />} label={t("club.duration")} className="searchField">
           <Select
             value={duration}
@@ -1285,30 +1358,6 @@ function App() {
             ))}
           </Select>
         </Field>
-        <Field icon={<CloudSun size={16} />} label={t("club.courtType")} className="searchField searchField-courtType">
-          <Select
-            value={courtTypeFilter}
-            onChange={(event) => {
-              const nextCourtType = event.target.value as CourtTypeFilter;
-              captureEvent("filters_changed", {
-                club_slug: selectedClubSlug,
-                date,
-                filter: "court_type",
-                value: nextCourtType
-              });
-              if (!selectedClubSlug) {
-                setSearchClubSlugs(FETCHABLE_CLUBS.filter(club => clubMatchesCourtType(club, nextCourtType) && (!searchMultisportOnly || club.acceptsMultisport === true)).map(club => club.slug));
-                setHasSearchedAvailability(false);
-                clearAvailabilityResults();
-              }
-              setCourtTypeFilter(nextCourtType);
-            }}
-          >
-            <option value="all">{t("club.allCourts")}</option>
-            <option value="indoor">{t("club.indoor")}</option>
-            <option value="outdoor">{t("club.outdoor")}</option>
-          </Select>
-        </Field>
         {!selectedClub ? <div className="searchField searchField-submit">{searchAvailabilityButton}</div> : null}
         {searchTimeError ? <p className="searchTimeError" role="alert">{t("savedSearches.timeWindowError")}</p> : null}
         {!selectedClub ? <AdvancedSearch
@@ -1317,8 +1366,12 @@ function App() {
           multisportOnly={searchMultisportOnly}
           onMultisportChange={enabled => {
             setSearchMultisportOnly(enabled);
-            updateSearchClubs(searchClubSlugs.filter(slug => !enabled || FETCHABLE_CLUBS.find(club => club.slug === slug)?.acceptsMultisport === true));
+            const eligibleClubs = FETCHABLE_CLUBS.filter(club => clubMatchesCourtType(club, courtTypeFilter) &&
+              (!enabled || club.acceptsMultisport === true));
+            updateSearchClubs(eligibleClubs.map(club => club.slug));
           }}
+          courtsNeeded={courtsNeededField}
+          courtCount={courtsNeeded}
           dayCount={searchDates(date, endDate < date ? date : endDate).length}
           onChange={updateSearchClubs}
           open={advancedOpen}
@@ -1329,7 +1382,7 @@ function App() {
           searchButton={searchAvailabilityButton}
         /> : null}
           </Card>
-          {inlinePromotion}
+          {!hasSearchedAvailability || selectedClub ? inlinePromotion : null}
           {searchMessage && !selectedClub ? <p className="searchFeedback" role="status">{searchMessage}</p> : null}
 
           {shouldShowMainResults ? (
@@ -1337,7 +1390,7 @@ function App() {
         <div>
           <Search size={18} />
           <strong>
-            {selectedClub ? t("club.slots", { count: selectedSlots.length }) : t("club.matchingClubs", { count: isRangeSearch ? new Set(dailyResults.flatMap(day => day.results.map(result => result.club.slug))).size : visibleClubResults.length })}
+            {isLoading && !selectedClub ? t("actions.searchingAvailability") : selectedClub ? t("club.slots", { count: selectedSlots.length }) : t("club.matchingClubs", { count: isRangeSearch ? new Set(dailyResults.flatMap(day => day.results.map(result => result.club.slug))).size : visibleClubResults.length })}
           </strong>
         </div>
         {selectedClub ? (
@@ -1430,6 +1483,7 @@ function App() {
                   userCoordinates={userCoordinates}
                 />
               </section>)}
+              {inlinePromotion}
             </div>
           ) : (
             <HomeDiscovery
@@ -1506,7 +1560,6 @@ function App() {
     setHasSearchedAvailability(true);
     clearAvailabilityResults();
     writeUrl({ date: preferences.date, clubSlug: null, mode: "replace" });
-    void requestLocationForDistances();
     void loadAvailability({
       source: "saved_search",
       date: preferences.date,
@@ -1514,6 +1567,7 @@ function App() {
       clubSlugs: preferences.clubSlugs,
       multisportOnly: preferences.multisportOnly,
       duration: preferences.duration,
+      courtsNeeded: preferences.courtsNeeded,
       courtTypeFilter: preferences.courtType,
       customStartTime: preferences.startTime,
       customEndTime: preferences.endTime,
@@ -1527,6 +1581,21 @@ function App() {
     setHasSearchedAvailability(false);
     setSearchMessage(null);
     clearAvailabilityResults();
+  }
+
+  function updateCourtType(nextCourtType: CourtTypeFilter) {
+    captureEvent("filters_changed", {
+      club_slug: selectedClubSlug,
+      date,
+      filter: "court_type",
+      value: nextCourtType
+    });
+    if (!selectedClubSlug) {
+      setSearchClubSlugs(FETCHABLE_CLUBS.filter(club => clubMatchesCourtType(club, nextCourtType) && (!searchMultisportOnly || club.acceptsMultisport === true)).map(club => club.slug));
+      setHasSearchedAvailability(false);
+      clearAvailabilityResults();
+    }
+    setCourtTypeFilter(nextCourtType);
   }
 
   function updateSearchClubs(slugs: string[]) {
@@ -1549,7 +1618,7 @@ function App() {
       setHasSearchedAvailability(false);
       clearAvailabilityResults();
     }
-    writeUrl({ date: nextSelectableDate, clubSlug: selectedClubSlug, mode: "replace" });
+    writeUrl({ date: nextSelectableDate, clubSlug: selectedClubSlug, mode: "replace", multisport: !selectedClubSlug && searchMultisportOnly });
   }
 
   function runQuickSearch(preset: string, nextDate: string, nextStartTime: string, nextEndTime: string) {
@@ -1569,7 +1638,6 @@ function App() {
     setCustomStartTime(nextStartTime);
     setCustomEndTime(nextEndTime);
     setHasSearchedAvailability(true);
-    void requestLocationForDistances();
     writeUrl({ date: nextSelectableDate, clubSlug: null, mode: "replace" });
     void loadAvailability({
       source: "quick_search",
@@ -1577,6 +1645,7 @@ function App() {
       customStartTime: nextStartTime,
       date: nextSelectableDate,
       duration: 90,
+      courtsNeeded: 1,
       selectedClubSlug: null
     });
   }
@@ -1612,7 +1681,6 @@ function App() {
   function updateSelectedClub(nextClubSlug: string | null, nextDate = date) {
     setDate(nextDate);
     if (nextClubSlug) {
-      void requestLocationForDistances();
       captureEvent("club_selected", {
         club_slug: nextClubSlug,
         date,
@@ -2531,71 +2599,51 @@ function ClubList({
 
             return (
               <Card className="clubCompactRow" interactive key={club.slug}>
-                <div
-                  aria-expanded={isExpanded}
-                  className="clubCompactSelect"
-                  onClick={toggleExpanded}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      toggleExpanded();
-                    }
-                  }}
-                  role="button"
-                  tabIndex={0}
-                >
-                <div className="clubCompactMain">
-                  <button
-                    className="clubCompactName"
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onSelectClub(club);
-                    }}
-                  >
-                    {club.name}
-                  </button>
-                  <DistanceBadge club={club} userCoordinates={userCoordinates} />
-                  <span className="clubCompactCount">{t("club.slots", { count: bookableSlots.length })}</span>
-                </div>
-                <div className="clubCompactToggle">
-                  <div className="clubCompactMeta">
-                    <div className="clubCompactCommercialMeta">
-                      <span className="trackedClubPrice">
-                        {t("club.from")} <strong>{formatCzkPerHour(lowestPrice(club.priceInfo))}</strong>
-                      </span>
-                      {club.acceptsMultisport ? <span className="multisportBadge">{t("club.multisport")}</span> : null}
-                      <CourtTypeBadges courtTypes={club.courtTypes} hasSinglesCourt={club.hasSinglesCourt} />
-                    </div>
-                    <div className="clubCompactScheduleMeta">
-                      <span className="clubMeta">
-                        <Clock3 size={15} />
-                        {availability?.dayRange.start}-{availability?.dayRange.end}
-                      </span>
-                      <FreshnessBadge availability={availability} />
-                    </div>
+                <div className="clubCompactSelect">
+                  <div className="clubCompactMain">
+                    <button
+                      className="clubCompactName"
+                      type="button"
+                      onClick={() => onSelectClub(club)}
+                    >
+                      {club.name}
+                    </button>
+                    <DistanceBadge club={club} userCoordinates={userCoordinates} />
+                    <span className="clubCompactCount">{t("club.slots", { count: bookableSlots.length })}</span>
                   </div>
-                  <ChevronDown className="clubCompactChevron" size={18} />
+                  <div className="clubCompactToggle">
+                    <div className="clubCompactMeta">
+                      <div className="clubCompactCommercialMeta">
+                        <span className="trackedClubPrice">
+                          {Number.isFinite(lowestPrice(club.priceInfo)) ? `${t("club.from")} ${formatCzkPerHour(lowestPrice(club.priceInfo))}` : t("club.priceUnknown")}
+                        </span>
+                        {club.acceptsMultisport ? <span className="multisportBadge">{t("club.multisport")}</span> : null}
+                        <CourtTypeBadges courtTypes={club.courtTypes} hasSinglesCourt={club.hasSinglesCourt} />
+                      </div>
+                      <div className="clubCompactScheduleMeta">
+                        <span className="clubMeta">
+                          <Clock3 size={15} />
+                          {availability?.dayRange.start}-{availability?.dayRange.end}
+                        </span>
+                        <FreshnessBadge availability={availability} />
+                      </div>
+                    </div>
+                    <Button
+                      aria-expanded={isExpanded}
+                      aria-label={`${t(isExpanded ? "actions.hideDetails" : "actions.showDetails")} · ${club.name}`}
+                      className="clubCompactExpand"
+                      icon={<ChevronDown className="clubCompactChevron" size={18} />}
+                      onClick={toggleExpanded}
+                      size="sm"
+                      variant="ghost"
+                    >{t(isExpanded ? "actions.hideDetails" : "actions.showDetails")}</Button>
+                  </div>
                 </div>
-              </div>
-              {isExpanded ? (
-                <>
-                  {availability ? (
-                    <AvailabilityTimeline
-                      availability={availability}
-                      bookingUrl={club.bookingUrl(availability.date)}
-                      compact
-                      onFreeSlotClick={(court, slot) => captureBookingSystemOpened(club, "compact_availability_timeline", availability.date, {
-                        ...slot,
-                        courts: [court]
-                      })}
-                    />
-                  ) : null}
-                  <div className="clubCompactSlots">
-                    {bookableSlots.map((slot) => {
+                <div className="clubCompactSlots">
+                  {(isExpanded ? bookableSlots : bookableSlots.slice(0, 3)).map((slot) => {
                     const slotDate = availability?.date ?? today;
                     const bookingUrl = slot.bookingUrl ?? club.bookingUrl(slotDate);
-                    const courtNames = formatCourtNames(slot.courts);
+                    const courtNames = formatCourtNames(slot.bookingUrl || slot.price != null ? slot.courts.slice(0, 1) : slot.courts);
                     const slotId = shareSlotId(club, slotDate, slot);
                     const isSelected = selectedSlotIds.has(slotId);
 
@@ -2616,16 +2664,16 @@ function ClubList({
                       >
                         <div className="slotSummary">
                           <strong>
-                            {slot.start} - {slot.end}
+                            {slot.start}–{slot.end}
                           </strong>
-                          <span>{courtNames.join(" + ")}</span>
+                          <span>{courtNames.join(" + ")}{slot.price != null ? ` · ${formatCzk(slot.price)}` : ""}</span>
                         </div>
                         {isSelectionMode ? (
                           <span className="slotSelectionIndicator" aria-hidden="true">
                             {isSelected ? <Check size={16} strokeWidth={3} /> : null}
                           </span>
                         ) : <div className="slotActions">
-                          <button
+                          {isExpanded ? <button
                             className="slotAction slotAction-share"
                             type="button"
                             onClick={() => shareSlot(club, slot, slotDate, bookingUrl, courtNames, {
@@ -2636,24 +2684,37 @@ function ClubList({
                           >
                             {t("actions.share")}
                             <Share2 size={13} />
-                          </button>
+                          </button> : null}
                           <a
                             className="slotAction slotAction-book"
+                            aria-label={`${t("actions.bookAtClub")} · ${club.name} · ${slot.start}–${slot.end}`}
                             href={bookingUrl}
                             target="_blank"
                             rel="noreferrer"
                             onClick={() => captureBookingSystemOpened(club, "matching_slot", slotDate, slot)}
                           >
-                            {t("actions.book")}
+                            {t("actions.bookAtClub")}
                             <ExternalLink size={13} />
                           </a>
                         </div>}
                       </div>
                     );
-                    })}
-                  </div>
-                </>
-              ) : null}
+                  })}
+                </div>
+                {isExpanded && availability ? (
+                  <details className="clubCompactTimeline">
+                    <summary>{t("club.fullAvailability")}</summary>
+                    <AvailabilityTimeline
+                      availability={availability}
+                      bookingUrl={club.bookingUrl(availability.date)}
+                      compact
+                      onFreeSlotClick={(court, slot) => captureBookingSystemOpened(club, "compact_availability_timeline", availability.date, {
+                        ...slot,
+                        courts: [court]
+                      })}
+                    />
+                  </details>
+                ) : null}
               </Card>
             );
           })
@@ -3550,11 +3611,16 @@ function normalizeSearchText(value: string): string {
     .toLocaleLowerCase();
 }
 
-function sortClubResults<T extends { club: Club }>(results: T[], sort: FindCourtSort): T[] {
+function sortClubResults<T extends { club: Club }>(results: T[], sort: FindCourtSort, coordinates: Coordinates | null): T[] {
   return [...results].sort((firstResult, secondResult) => {
     const firstClub = firstResult.club;
     const secondClub = secondResult.club;
     const nameComparison = firstClub.name.localeCompare(secondClub.name);
+
+    if (coordinates) {
+      return distanceInKilometers(coordinates, firstClub.coordinates) -
+        distanceInKilometers(coordinates, secondClub.coordinates) || nameComparison;
+    }
 
     if (sort === "priceAsc" || sort === "priceDesc") {
       const priceComparison = lowestPrice(firstClub.priceInfo) - lowestPrice(secondClub.priceInfo);
@@ -4189,17 +4255,20 @@ function writeUrl({
   date,
   clubSlug,
   mode,
+  multisport = false,
   page = "clubs"
 }: {
   articleSlug?: string | null;
   date: string;
   clubSlug: string | null;
   mode: "push" | "replace";
+  multisport?: boolean;
   page?: Page;
 }) {
   const params = new URLSearchParams();
   if (page === "clubs") {
     params.set("date", date);
+    if (multisport) params.set("multisport", "1");
   }
   const query = params.size > 0 ? `?${params.toString()}` : "";
   window.history[mode === "push" ? "pushState" : "replaceState"](

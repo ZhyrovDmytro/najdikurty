@@ -3,11 +3,13 @@ import { Bookmark, ChevronDown, Save } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "./ui";
 
-export function AdvancedSearch({ clubs, selected, multisportOnly, onMultisportChange, dayCount, onChange, open, onOpenChange, onSave, onOpenSaved, canSave, searchButton }: {
+export function AdvancedSearch({ clubs, selected, multisportOnly, onMultisportChange, courtsNeeded, courtCount, dayCount, onChange, open, onOpenChange, onSave, onOpenSaved, canSave, searchButton }: {
   clubs: Array<{ slug: string; name: string; courtCount: number; courtTypes: string[] }>;
   selected: string[];
   multisportOnly: boolean;
   onMultisportChange: (enabled: boolean) => void;
+  courtsNeeded: ReactNode;
+  courtCount: number;
   dayCount: number;
   onChange: (slugs: string[]) => void;
   open: boolean;
@@ -25,7 +27,7 @@ export function AdvancedSearch({ clubs, selected, multisportOnly, onMultisportCh
           {t("advanced.title")}
           <ChevronDown size={14} className={open ? "advancedChevronOpen" : ""} aria-hidden="true" />
         </Button>
-        <span className="advancedSummary">{!multisportOnly && selected.length === clubs.length ? t("advanced.allClubs") : t("advanced.selected", { count: selected.length })}{dayCount > 1 ? ` · ${t("advanced.days", { count: dayCount })}` : ""}{multisportOnly ? ` · ${t("club.multisport")}` : ""}</span>
+        <span className="advancedSummary">{!multisportOnly && selected.length === clubs.length ? t("advanced.allClubs") : t("advanced.selected", { count: selected.length })}{courtCount > 1 ? ` · ${courtCount} ${t("club.court", { count: courtCount })}` : ""}{dayCount > 1 ? ` · ${t("advanced.days", { count: dayCount })}` : ""}{multisportOnly ? ` · ${t("club.multisport")}` : ""}</span>
       </div>
       <div className="advancedSearchActions">
         <Button className="savedSearchesTrigger" icon={<Bookmark size={16} />} onClick={onOpenSaved} size="sm">{t("savedSearches.title")}</Button>
@@ -33,7 +35,7 @@ export function AdvancedSearch({ clubs, selected, multisportOnly, onMultisportCh
       </div>
     </div>
     {open ? <div id="advanced-search-options" className="advancedSearchOptions">
-      <div className="advancedDateRange"><p>{t("advanced.rangeHint")}</p>
+      <div className="advancedDateRange">{courtsNeeded}<p>{t("advanced.rangeHint")}</p>
         <label className="advancedMultisportFilter"><input type="checkbox" checked={multisportOnly} onChange={event => onMultisportChange(event.target.checked)} />{t("allClubs.multisportOnly")}</label>
       </div>
       <fieldset className="advancedClubs">

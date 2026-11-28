@@ -224,10 +224,18 @@ export function EditorialPage({ page, inlinePromotion, endPromotion }: { page: E
   const date = editorialDate(language, publishedAt);
   const selected = clubs.filter(club => page.clubs.includes(club.slug));
   const rows = editorialClubs(page);
+  const multisportSearchLink = page.kind === "multisport" ? (
+    <p className="editorialSearchAction">
+      <a className="uiButton uiButton-primary uiButton-md" href={`${href("/")}?multisport=1`}>
+        {{ cz: "Najít kurty s MultiSport", en: "Find MultiSport courts", ua: "Знайти корти з MultiSport" }[language]}
+      </a>
+    </p>
+  ) : null;
   return <ArticleLayout language={language} title={page.title} description={page.description} image={editorialImage(page)}
     meta={<div className="newsMeta"><span>{text.articles}</span><a rel="author" href={href("/about/")}>{text.byline}</a><time dateTime={publishedAt}>{text.published} {date}</time>{publishedAt !== modifiedAt ? <time dateTime={modifiedAt}>{text.updated} {editorialDate(language, modifiedAt)}</time> : null}</div>}>
       <ArticleContents headings={page.sections.map(section => section.heading)} language={language} />
       <p className="newsLead">{renderEditorialParagraph(page.intro)}</p>
+      {multisportSearchLink}
       {page.basePath === "/blog/pravidla-padelu/" ? <img className="newsArticleDiagram" src={`${import.meta.env?.BASE_URL ?? "/"}padel-serve.svg`} alt={language === "cz" ? "Schéma diagonálního podání: od hráče 1 do pole 2" : language === "en" ? "Diagonal serve diagram: from player 1 into service box 2" : "Схема діагональної подачі: від гравця 1 у поле 2"} width="1200" height="670" loading="lazy" /> : null}
       {page.sections.map((section, index) => <React.Fragment key={section.heading}>
       <section className="newsArticleSection" aria-labelledby={`section-${index + 1}`}>
@@ -243,6 +251,7 @@ export function EditorialPage({ page, inlinePromotion, endPromotion }: { page: E
       {page.kind === "hub" ? <section className="newsArticleSection"><h2>{text.choose}</h2><ul>{[["/padel-praha-ceny/", text.pricesLink], ["/clubs/", text.directoryLink], ["/padel-praha-multisport/", text.msLink], ["/kryty-padel-praha/", text.indoorLink], ["/padel-praha-podle-lokalit/", text.areasLink]].map(([path, label]) => <li key={path}><a href={href(path)}>{label}</a></li>)}</ul></section> : null}
       {page.kind === "prices" ? <section className="newsArticleSection"><h2>{text.sample}</h2><p>{priceSample(language)}</p></section> : null}
       {page.kind === "multisport" || page.kind === "indoor" ? <section className="newsArticleSection"><h2>{page.kind === "multisport" ? "MultiSport" : text.indoorLink}</h2><p>{page.kind === "multisport" ? text.msCaption : text.indoorCaption}</p><ul>{rows.map(club => <li key={club.slug}><a href={href(`/clubs/${club.slug}/`)}>{club.name}</a> – {page.kind === "multisport" ? multisportLabel(club, language) : `${club.courtCount} ${text.total}; ${courtLabel(club, language)}`} {(multisportSources[club.slug] || club.slug === "one-padel" || club.slug === "padel-neride") && page.kind === "multisport" ? <a href={multisportSources[club.slug]?.url ?? (club.slug === "one-padel" ? EDITORIAL_SOURCES.oneMultisport.url : EDITORIAL_SOURCES.neride.url)}>{text.msSource} (31. 10. 2026)</a> : null}</li>)}</ul></section> : null}
+      {multisportSearchLink}
       {page.kind === "areas" ? <section className="newsArticleSection"><h2>{text.areas}</h2>{[...new Set(clubs.map(club => club.district))].sort((a,b) => a.localeCompare(b, "cs", { numeric: true })).map(district => <section key={district}><h3>{district}</h3><ul>{clubs.filter(club => club.district === district).map(club => <li key={club.slug}><a href={href(`/clubs/${club.slug}/`)}>{club.name}</a> – {club.address}</li>)}</ul></section>)}</section> : null}
       <section className="newsArticleSection"><h2>{text.mentioned}</h2><ul>{selected.map(club => <li key={club.slug}><a href={href(`/clubs/${club.slug}/`)}>{club.name}: {text.profile}</a></li>)}</ul></section>
       <section className="newsArticleSection"><h2>{language === "cz" ? "Související čtení" : language === "en" ? "Related reading" : "Пов’язані статті"}</h2>

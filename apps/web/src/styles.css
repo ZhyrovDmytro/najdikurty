@@ -861,6 +861,27 @@ a {
   cursor: pointer;
 }
 
+.searchPanel .uiSelect {
+  appearance: none;
+  padding-inline-end: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  background-size: 17px 17px;
+}
+
+:root[data-theme="dark"] .searchPanel .uiSelect {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2398a2b3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+@media (forced-colors: active) {
+  :root .searchPanel .uiSelect,
+  :root[data-theme="dark"] .searchPanel .uiSelect {
+    appearance: auto;
+    background-image: none;
+  }
+}
+
 .datePicker {
   position: relative;
 }
@@ -2324,19 +2345,11 @@ button.loadProgressBadge {
   padding: 10px 12px;
   color: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: default;
   background: transparent;
   border-bottom: 1px solid transparent;
 }
 
-.clubCompactSelect[aria-expanded="true"] {
-  border-bottom-color: var(--border);
-}
-
-.clubCompactSelect:focus-visible {
-  outline: 3px solid var(--blue-border);
-  outline-offset: -3px;
-}
 
 .clubCompactMain {
   display: flex;
@@ -2403,7 +2416,7 @@ button.loadProgressBadge {
   transition: transform 120ms ease;
 }
 
-.clubCompactSelect[aria-expanded="true"] .clubCompactChevron {
+.clubCompactExpand[aria-expanded="true"] .clubCompactChevron {
   transform: rotate(180deg);
 }
 
@@ -4387,4 +4400,71 @@ body:has(.searchWorkspace) { background: var(--app-bg); }
 @media (max-width: 760px) {
   .advancedSearchBar .advancedSearchToggle,
   .advancedSearchBar .advancedSaveButton { min-height: 44px; }
+}
+
+.searchWorkspace .searchCourtTypes {
+  grid-column: span 2;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.searchCourtTypes legend { padding: 0 0 4px; }
+.searchCourtTypeOptions { display: flex; gap: 4px; }
+.searchCourtTypeOptions label { display: flex; flex: 1; min-width: 0; cursor: pointer; }
+.searchCourtTypeOptions span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 8px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.2;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.searchCourtTypeOptions input:checked + span {
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
+  font-weight: 600;
+}
+.searchCourtTypeOptions input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.searchWorkspace .advancedDateRange > .searchField { min-width: 132px; }
+.resultLocationStatus { color: var(--text-muted); font-size: 13px; }
+.editorialSearchAction .uiButton { min-height: 44px; text-decoration: none; }
+
+.clubCompactExpand { flex: 0 0 auto; }
+.clubCompactSlots {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+  padding: 8px 12px 12px;
+}
+.clubCompactSlot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 56px;
+  padding: 8px;
+}
+.clubCompactSlot strong { font-variant-numeric: tabular-nums; font-weight: 600; }
+.clubCompactSlot .slotAction { min-height: 44px; padding: 4px 8px; font-weight: 600; }
+.clubCompactTimeline > summary {
+  min-height: 44px;
+  padding: 12px;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.clubCompactTimeline > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+@media (max-width: 760px) {
+  .searchWorkspace .searchField-submit { grid-column: auto; align-self: end; }
+  .clubCompactSlots { grid-template-columns: 1fr; }
+  .clubCompactExpand { min-height: 44px; }
 }

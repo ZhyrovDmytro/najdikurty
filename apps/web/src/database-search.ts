@@ -11,6 +11,8 @@ export interface DatabaseSearchResult {
   startsAt: string;
   endsAt: string;
   bookingUrl: string;
+  price?: number | null;
+  currency?: string | null;
   lastCheckedAt: string;
   freshness: "fresh" | "acceptable" | "stale" | "unknown";
 }
@@ -98,7 +100,11 @@ export function databaseSearchToAvailabilityByClub(
       blocks: [],
       freeSlots: courtResults.map((result) => ({
         start: localTime(result.startsAt, result.club.timezone, options.date),
-        end: localTime(result.endsAt, result.club.timezone, options.date)
+        end: localTime(result.endsAt, result.club.timezone, options.date),
+        ...(/^https?:\/\//i.test(result.bookingUrl) ? { bookingUrl: result.bookingUrl } : {}),
+        ...(typeof result.price === "number" && Number.isFinite(result.price) && result.currency === "CZK"
+          ? { price: result.price, currency: result.currency }
+          : {})
       }))
     }));
     const checkedAt = oldestTimestamp(results.map((result) => result.lastCheckedAt));
