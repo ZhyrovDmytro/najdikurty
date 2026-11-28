@@ -71,7 +71,6 @@ export const resources = {
         update: "Update saved search",
         use: "Use search: {{name}}",
         remove: "Delete search: {{name}}",
-        emptyTitle: "Your regular searches, ready to use",
         emptyHint: "Choose your filters, then save the search with a name.",
         time: "Time",
         anyTime: "Any time",
@@ -126,7 +125,7 @@ export const resources = {
         showSlots: "Show slots",
         switchToDarkMode: "Switch to dark mode",
         switchToLightMode: "Switch to light mode",
-        searchAvailability: "Search"
+        searchAvailability: "Find available times"
       },
       share: {
         title: "Available padel courts",
@@ -287,14 +286,14 @@ export const resources = {
         featureTimeTitle: "Choose the right date first",
         featuredClubsBody: "The full club list includes addresses, prices, court types, Multisport labels, and direct booking links.",
         featuredClubsTitle: "Popular tracked padel clubs in Prague",
-        intro: "Compare free times across tracked Prague padel clubs, then open the official booking system for the court you choose.",
-        landingBody: "HLEDEJKURTY helps you find free padel courts in Prague without opening every booking system manually. Search by date, start time, duration, number of courts, indoor or outdoor courts, prices, Multisport support, and official booking links.",
-        landingTitle: "Search padel court availability",
+        intro: "Compare available times across Prague clubs and book directly with the venue.",
+        landingBody: "Explore clubs in Prague and nearby. Each club profile lists its location, court types and a link to book.",
+        landingTitle: "Padel clubs we track",
         multisportClubs_one: "{{count}} Multisport club",
         multisportClubs_other: "{{count}} Multisport clubs",
         multisportHelp: "Easy to spot before booking",
         statsLabel: "Tracked padel court statistics",
-        title: "Find free padel courts in Prague in one place",
+        title: "Find available padel courts in Prague",
         trackedClubsHelp: "Across Prague and nearby areas",
         trackedCourts_one: "{{count}} padel court",
         trackedCourts_other: "{{count}} padel courts",
@@ -387,7 +386,6 @@ export const resources = {
         update: "Оновити пошук",
         use: "Використати пошук: {{name}}",
         remove: "Видалити пошук: {{name}}",
-        emptyTitle: "Звичні пошуки завжди поруч",
         emptyHint: "Виберіть фільтри та збережіть пошук із власною назвою.",
         time: "Час",
         anyTime: "Будь-коли",
@@ -442,7 +440,7 @@ export const resources = {
         showSlots: "Показати слоти",
         switchToDarkMode: "Перемкнути на темну тему",
         switchToLightMode: "Перемкнути на світлу тему",
-        searchAvailability: "Шукати"
+        searchAvailability: "Знайти вільний час"
       },
       share: {
         title: "Доступні корти для паделу",
@@ -604,8 +602,8 @@ export const resources = {
         featuredClubsBody: "Повний список клубів містить адреси, ціни, типи кортів, позначки Multisport і прямі посилання на бронювання.",
         featuredClubsTitle: "Популярні падел-клуби у Празі",
         intro: "Порівнюйте вільний час у відстежуваних падел-клубах Праги та переходьте до офіційної системи бронювання обраного корту.",
-        landingBody: "HLEDEJKURTY допомагає знаходити вільні падел-корти у Празі без ручного відкривання кожної системи бронювання. Шукайте за датою, часом початку, тривалістю, кількістю кортів, критими чи відкритими кортами, цінами, Multisport і офіційними посиланнями на бронювання.",
-        landingTitle: "Перевіряйте доступність падел-кортів",
+        landingBody: "Перегляньте клуби в Празі та околицях. У профілях клубів є адреси, типи кортів і посилання для бронювання.",
+        landingTitle: "Падел-клуби в пошуку",
         multisportClubs_one: "{{count}} клуб з Multisport",
         multisportClubs_other: "{{count}} клубів з Multisport",
         multisportHelp: "Легко побачити перед бронюванням",
@@ -703,7 +701,6 @@ export const resources = {
         update: "Aktualizovat hledání",
         use: "Použít hledání: {{name}}",
         remove: "Smazat hledání: {{name}}",
-        emptyTitle: "Oblíbená hledání po ruce",
         emptyHint: "Nastavte filtry a uložte hledání pod vlastním názvem.",
         time: "Čas",
         anyTime: "Kdykoli",
@@ -758,7 +755,7 @@ export const resources = {
         showSlots: "Zobrazit časy",
         switchToDarkMode: "Přepnout na tmavý režim",
         switchToLightMode: "Přepnout na světlý režim",
-        searchAvailability: "Hledat"
+        searchAvailability: "Najít volné časy"
       },
       share: {
         title: "Dostupné padelové kurty",
@@ -920,8 +917,8 @@ export const resources = {
         featuredClubsBody: "Úplný seznam klubů obsahuje adresy, ceny, typy kurtů, štítky Multisport a přímé odkazy na rezervaci.",
         featuredClubsTitle: "Oblíbené sledované padelové kluby v Praze",
         intro: "Porovnejte volné časy ve sledovaných pražských padelových klubech a přejděte přímo do oficiálního rezervačního systému vybraného kurtu.",
-        landingBody: "HLEDEJKURTY pomáhá najít volné padelové kurty v Praze bez ručního otevírání každého rezervačního systému. Hledejte podle data, začátku, délky hry, počtu kurtů, vnitřních nebo venkovních kurtů, cen, Multisport a oficiálních rezervačních odkazů.",
-        landingTitle: "Zkontrolujte dostupnost padelových kurtů",
+        landingBody: "Prohlédněte si kluby v Praze a okolí. V profilu každého klubu najdete adresu, typy kurtů a odkaz na rezervaci.",
+        landingTitle: "Padelové kluby ve vyhledávání",
         multisportClubs_one: "{{count}} klub s Multisport",
         multisportClubs_other: "{{count}} klubů s Multisport",
         multisportHelp: "Viditelné ještě před rezervací",

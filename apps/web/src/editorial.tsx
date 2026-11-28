@@ -4,14 +4,13 @@ import { ArticleContents, ArticleLayout } from "./article-layout";
 import articleImages from "./article-images.json";
 import priceChecksData from "./club-price-checks.json";
 import { lowestPrice } from "./pricing";
-import { czechCourtCount } from "./club-presentation";
+import { czechCourtCount, localizedClubPrice } from "./club-presentation";
 import clubs from "./club-facts.json";
 import sourceData from "./club-sources.json";
 import pages from "./editorial-content.json";
 import english from "./editorial-en.json";
 import ukrainian from "./editorial-ua.json";
 import copy from "./editorial-copy.json";
-import translatedPrices from "./editorial-prices.json";
 import sourceLabels from "./editorial-source-labels.json";
 import { type LanguageCode } from "./i18n";
 import { distanceInKilometers } from "./distance";
@@ -25,7 +24,7 @@ type ArticleCopy = {
   sections: Array<{ heading: string; body: string; items?: string[] }>;
 };
 const translations: Record<"en" | "ua", Record<string, ArticleCopy>> = { en: english, ua: ukrainian };
-export const EDITORIAL_PAGES = (["cz", "en", "ua"] as const).flatMap(language => pages.map(page => {
+export const EDITORIAL_PAGES = (["cz", "en", "ua"] as const).flatMap(language => pages.filter(page => language === "cz" || !page.czechOnly).map(page => {
   const translated: ArticleCopy = language === "cz" ? page : translations[language][page.path];
   if (!translated) throw new Error(`Missing ${language} editorial translation: ${page.path}`);
   return { ...page, ...translated, language, basePath: page.path, path: editorialPath(page.path, language) };
@@ -40,6 +39,21 @@ type ClubSource = { checkedAt: string; sources: Array<{ label: string; url: stri
 export const priceChecks: Record<string, { checkedAt: string; url: string; standardMinimum: number }> = priceChecksData;
 const sources: Record<string, ClubSource> = sourceData;
 export const EDITORIAL_SOURCES: Record<string, { label: string; url: string }> = {
+  powersVouchers: {"label": "Padel Powers – dárkové poukazy", "url": "https://www.padelpowers.com/vouchers/"},
+  oneVouchers: {"label": "One Padel Zličín – dárkové vouchery", "url": "https://onepadel.cz/articles/daruj-padel"},
+  padelmanie: {"label": "Padelmanie Chodov – nabídka klubu", "url": "https://padelmanie.cz/"},
+  americano: {"label": "Padelmanie – turnaje a Americano", "url": "https://padelmanie.cz/turnaje/"},
+  cpfCalendar: {"label": "Česká padelová federace – kalendář", "url": "https://czpadel.cz/seznam-turnaju/"},
+  courtTerms: {"label": "The Court – rezervační a storno podmínky", "url": "https://thecourt.cz/r-obchodni-podminky-en"},
+  prosek: {"label": "eSKá – padel na Proseku a půjčovna", "url": "https://eska.fit/padel"},
+  radotin: {"label": "Padel Radotín – rezervace a vybavení", "url": "https://www.padelradotin.cz/"},
+  wilson: {"label": "Wilson tenis centrum – padel v Modleticích", "url": "https://www.wilsoncentrum.cz/padel"},
+  methodology: {"label": "Hledejkurty – metodika kontroly dostupnosti", "url": "/about/"},
+  pid: {"label": "Pražská integrovaná doprava – plánování cesty", "url": "https://pid.cz/"},
+  ltc: {"label": "LTC Modřany – klubové informace", "url": "https://www.ltc2005.cz/padel/"},
+  slaviaNews: {"label": "SK Slavia – klubové novinky", "url": "https://www.padelslavia.cz/cs/novinky.html"},
+  cakoviceBooking: {"label": "Padel Čakovice – oficiální rezervace", "url": "https://padelautomat.isportsystem.cz/"},
+  cpfRules: {"label": "Česká padelová federace – pravidla", "url": "https://czpadel.cz/dokumenty/"},
   powers: { label: "Padel Powers – ceník a služby", url: "https://www.padelpowers.com/praha-smichov/" },
   one: { label: "One Padel – klub a otevřené hry", url: "https://onepadel.cz/" },
   oneAbout: { label: "One Padel – půjčovna, lekce a zázemí", url: "https://onepadel.cz/about" },
@@ -70,18 +84,37 @@ export function EditorialLinks({ language = "cz" }: { language?: LanguageCode })
   </nav>;
 }
 
+export function BlogCard({ href, title, description, image, meta, preview = false, onOpen }: {
+  href: string;
+  title: string;
+  description: string;
+  image: { src: string; srcSet?: string };
+  meta: React.ReactNode;
+  preview?: boolean;
+  onOpen?: () => void;
+}) {
+  const Heading = preview ? "h3" : "h2";
+  return <article className={preview ? "latestNewsCard" : "newsCard"}>
+    <img className="blogCardImage" src={image.src} alt="" srcSet={image.srcSet} sizes="(max-width: 540px) 100vw, (max-width: 900px) 50vw, 380px" width="1200" height="670" loading="lazy" />
+    <div className={preview ? "latestNewsCardBody" : "newsCardBody"}>
+      <div className="newsMeta">{meta}</div>
+      <Heading>
+        <a href={href} onClick={event => {
+          if (!onOpen || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onOpen();
+        }}>{title} <ArrowRight size={16} aria-hidden="true" /></a>
+      </Heading>
+      <p>{description}</p>
+    </div>
+  </article>;
+}
+
 export function EditorialArticleCards({ limit, language = "cz" }: { limit?: number; language?: LanguageCode }) {
-  const latest = limit !== undefined;
-  const Heading = latest ? "h3" : "h2";
-  const cards = EDITORIAL_PAGES.filter(page => page.language === language && page.kind === "article").slice(0, limit).map(page => <article className={latest ? "latestNewsCard" : "newsCard"} key={page.path}>
-        <a className={latest ? "latestNewsImage" : undefined} href={page.path}><img src={editorialImage(page).src} alt={editorialImage(page).alt} srcSet={editorialImage(page).srcSet} sizes="(max-width: 700px) 100vw, 600px" width="1200" height="670" loading="lazy" /></a>
-        <div className={latest ? "latestNewsCardBody" : "newsCardBody"}>
-          <div className="newsMeta"><span>{copy[language].articles}</span><time dateTime={EDITORIAL_MODIFIED_DATE}>{copy[language].updated} {editorialDate(language, EDITORIAL_MODIFIED_DATE)}</time></div>
-          <Heading><a href={page.path}>{page.title}</a></Heading><p>{page.description}</p>
-          <a className="newsReadMore" href={page.path}>{language === "cz" ? "Přečíst článek" : language === "en" ? "Read article" : "Читати статтю"}<ArrowRight size={17} /></a>
-        </div>
-      </article>);
-  return <>{cards}</>;
+  return <>{EDITORIAL_PAGES.filter(page => page.language === language && page.kind === "article").slice(0, limit).map(page =>
+    <BlogCard key={page.path} href={page.path} title={page.title} description={page.description} image={editorialImage(page)} preview={limit !== undefined}
+      meta={<><span>{copy[language].articles}</span><time dateTime={page.publishedAt ?? EDITORIAL_MODIFIED_DATE}>{page.publishedAt ? copy[language].published : copy[language].updated} {editorialDate(language, page.publishedAt ?? EDITORIAL_MODIFIED_DATE)}</time></>} />
+  )}</>;
 }
 
 export function generatedArticleImage(id: keyof typeof articleImages, language: LanguageCode) {
@@ -91,6 +124,7 @@ export function generatedArticleImage(id: keyof typeof articleImages, language: 
 }
 
 export function editorialImage(page: Editorial) {
+  if (page.imageId) return generatedArticleImage(page.imageId as keyof typeof articleImages, page.language);
   const images: Record<string, keyof typeof articleImages> = {
     "/padel-praha/": "choose-club",
     "/padel-praha-ceny/": "first-game-cost",
@@ -112,10 +146,27 @@ export function editorialImage(page: Editorial) {
   return generatedArticleImage(images[page.basePath], page.language);
 }
 
-export function ClubPriceEvidence({ slug, language = "cz" }: { slug: string; language?: LanguageCode }) {
+const cakoviceVisit = {
+  cz: ["Jak rezervovat v Čakovicích", "Padel Čakovice má dva kryté kurty v Jizerské ulici. V systému Padel Automat vyberte kurt a čas a před potvrzením zkontrolujte cenu.", "Rezervace Padel Automat", "Profil České padelové federace"],
+  en: ["How to book in Čakovice", "Padel Čakovice has two indoor courts on Jizerská Street. Choose a court and time in Padel Automat, then check the price before confirming.", "Padel Automat booking", "Czech Padel Federation profile"],
+  ua: ["Як забронювати корт у Чаковицях", "Padel Čakovice має два криті корти на вулиці Jizerská. Виберіть корт і час у системі Padel Automat та перевірте ціну перед підтвердженням.", "Бронювання через Padel Automat", "Профіль Чеської федерації паделу"]
+};
+
+export function ClubBookingNotes({ slug, language = "cz" }: { slug: string; language?: LanguageCode }) {
   const check = priceChecks[slug];
   const text = copy[language];
-  return <p className="editorialSection">{text.verified}: {check ? <><time dateTime={check.checkedAt}>{check.checkedAt}</time> · <a href={check.url}>{text.priceSource}</a></> : text.unverified}</p>;
+  const [heading, description, booking, federation] = cakoviceVisit[language];
+  return <>
+    {slug === "padel-cakovice" ? <section className="editorialSection">
+      <h2>{heading}</h2>
+      <p>{description}</p>
+      <ul>
+        <li><a href="https://padelautomat.isportsystem.cz/">{booking}</a></li>
+        <li><a href="https://czpadel.cz/kluby/sportstars/">{federation}</a></li>
+      </ul>
+    </section> : null}
+    <p className="editorialSection">{text.verified}: {check ? <><time dateTime={check.checkedAt}>{check.checkedAt}</time> · <a href={check.url}>{text.priceSource}</a></> : text.unverified}</p>
+  </>;
 }
 
 function editorialDate(language: LanguageCode, date = EDITORIAL_DATE) {
@@ -137,7 +188,7 @@ export function ClubEditorial({ slug }: { slug: string }) {
   if (!club) return null;
   const checked = sources[slug];
   return <div className="clubEditorial">
-    <ClubPriceEvidence slug={slug} />
+    <ClubBookingNotes slug={slug} />
     {checked ? <section className="editorialSection"><h2>Pro koho se {club.name} hodí</h2><p>{checked.description}</p>
       <p>Kontrola zdrojů: <time dateTime={checked.checkedAt}>31. 10. 2026</time>. {checked.verified}</p>
       <ul>{checked.sources.map(source => <li key={source.url}><a href={source.url}>{source.label}</a></li>)}</ul>
@@ -157,25 +208,37 @@ export function ClubEditorial({ slug }: { slug: string }) {
   </div>;
 }
 
-export function EditorialPage({ page }: { page: Editorial }) {
+function renderEditorialParagraph(paragraph: string) {
+  return paragraph.split(/(\[[^\]]+\]\(\/(?!\/)[a-z0-9/\-]*\))/g).map(part => {
+    const link = part.match(/^\[([^\]]+)\]\((\/[^)]*)\)$/);
+    return link ? <a key={part} href={link[2]}>{link[1]}</a> : part;
+  });
+}
+
+export function EditorialPage({ page, inlinePromotion, endPromotion }: { page: Editorial; inlinePromotion?: React.ReactNode; endPromotion?: React.ReactNode }) {
   const language = page.language;
   const text = copy[language];
   const href = (path: string) => editorialPath(path, language);
-  const date = editorialDate(language);
+  const publishedAt = page.publishedAt ?? EDITORIAL_DATE;
+  const modifiedAt = page.publishedAt ?? EDITORIAL_MODIFIED_DATE;
+  const date = editorialDate(language, publishedAt);
   const selected = clubs.filter(club => page.clubs.includes(club.slug));
   const rows = editorialClubs(page);
-  return <ArticleLayout title={page.title} description={page.description} image={editorialImage(page)}
-    meta={<div className="newsMeta"><span>{text.articles}</span><a rel="author" href={href("/about/")}>{text.byline}</a><time dateTime={EDITORIAL_DATE}>{text.published} {date}</time><time dateTime={EDITORIAL_MODIFIED_DATE}>{text.updated} {editorialDate(language, EDITORIAL_MODIFIED_DATE)}</time></div>}>
-      <p className="newsLead">{page.intro}</p>
+  return <ArticleLayout language={language} title={page.title} description={page.description} image={editorialImage(page)}
+    meta={<div className="newsMeta"><span>{text.articles}</span><a rel="author" href={href("/about/")}>{text.byline}</a><time dateTime={publishedAt}>{text.published} {date}</time>{publishedAt !== modifiedAt ? <time dateTime={modifiedAt}>{text.updated} {editorialDate(language, modifiedAt)}</time> : null}</div>}>
       <ArticleContents headings={page.sections.map(section => section.heading)} language={language} />
+      <p className="newsLead">{renderEditorialParagraph(page.intro)}</p>
       {page.basePath === "/blog/pravidla-padelu/" ? <img className="newsArticleDiagram" src={`${import.meta.env?.BASE_URL ?? "/"}padel-serve.svg`} alt={language === "cz" ? "Schéma diagonálního podání: od hráče 1 do pole 2" : language === "en" ? "Diagonal serve diagram: from player 1 into service box 2" : "Схема діагональної подачі: від гравця 1 у поле 2"} width="1200" height="670" loading="lazy" /> : null}
-      {page.sections.map((section, index) => <section className="newsArticleSection" aria-labelledby={`section-${index + 1}`} key={section.heading}>
+      {page.sections.map((section, index) => <React.Fragment key={section.heading}>
+      <section className="newsArticleSection" aria-labelledby={`section-${index + 1}`}>
         <h2 id={`section-${index + 1}`}>{section.heading}</h2>
-        {section.body.split("\n\n").map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+        {section.body.split("\n\n").map(paragraph => <p key={paragraph}>{renderEditorialParagraph(paragraph)}</p>)}
         {section.items ? <ol>{section.items.map(item => <li key={item}>{item}</li>)}</ol> : null}
-      </section>)}
+      </section>
+      {index === Math.floor((page.sections.length - 1) / 2) ? inlinePromotion : null}
+      </React.Fragment>)}
       {page.kind === "prices" ? <div className="editorialTable" tabIndex={0} role="region" aria-label={text.table}><table><caption>{text.caption}</caption><thead><tr><th scope="col">{text.club}</th><th scope="col">{text.courts}</th><th scope="col">{text.price}</th><th scope="col">MultiSport</th><th scope="col">{text.verified}</th></tr></thead><tbody>
-        {rows.map(club => <tr key={club.slug}><th scope="row"><a href={href(`/clubs/${club.slug}/`)}>{club.name}</a></th><td>{club.courtCount} {text.total}; {courtLabel(club, language)}</td><td>{language === "cz" ? club.priceInfo : (translatedPrices[language] as Record<string, string>)[club.slug]}</td><td>{multisportLabel(club, language)}</td><td>{priceVerified(club.slug) ? <><time dateTime={priceChecks[club.slug].checkedAt}>{priceChecks[club.slug].checkedAt}</time><br /><a href={priceChecks[club.slug].url}>{text.priceSource}</a></> : text.unverified}</td></tr>)}
+        {rows.map(club => <tr key={club.slug}><th scope="row"><a href={href(`/clubs/${club.slug}/`)}>{club.name}</a></th><td>{club.courtCount} {text.total}; {courtLabel(club, language)}</td><td>{localizedClubPrice(club, language)}</td><td>{multisportLabel(club, language)}</td><td>{priceVerified(club.slug) ? <><time dateTime={priceChecks[club.slug].checkedAt}>{priceChecks[club.slug].checkedAt}</time><br /><a href={priceChecks[club.slug].url}>{text.priceSource}</a></> : text.unverified}</td></tr>)}
       </tbody></table></div> : null}
       {page.kind === "hub" ? <section className="newsArticleSection"><h2>{text.choose}</h2><ul>{[["/padel-praha-ceny/", text.pricesLink], ["/clubs/", text.directoryLink], ["/padel-praha-multisport/", text.msLink], ["/kryty-padel-praha/", text.indoorLink], ["/padel-praha-podle-lokalit/", text.areasLink]].map(([path, label]) => <li key={path}><a href={href(path)}>{label}</a></li>)}</ul></section> : null}
       {page.kind === "prices" ? <section className="newsArticleSection"><h2>{text.sample}</h2><p>{priceSample(language)}</p></section> : null}
@@ -191,6 +254,7 @@ export function EditorialPage({ page }: { page: Editorial }) {
       <EditorialLinks language={language} />
       <section className="newsArticleSection"><h2>{text.sources}</h2><p>{text.sourcesBody}</p><ul>{page.sources.map(id => <li key={id}><a href={EDITORIAL_SOURCES[id].url}>{language === "cz" ? EDITORIAL_SOURCES[id].label : (sourceLabels[language] as Record<string, string>)[id]}</a></li>)}</ul></section>
       {page.kind === "hub" ? <section aria-label={text.articles}><div className="newsList"><EditorialArticleCards language={language} /></div></section> : null}
+      {endPromotion}
   </ArticleLayout>;
 }
 

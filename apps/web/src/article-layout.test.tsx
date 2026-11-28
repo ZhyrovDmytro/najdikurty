@@ -34,12 +34,13 @@ describe("shared article design", () => {
   });
   it("uses the original image-card styles for lists and home previews in every language", () => {
     for (const language of ["cz", "en", "ua"] as const) {
+      const editorialCount = language === "cz" ? 21 : 11;
       const index = renderToStaticMarkup(<NewsIndexPage language={language} onOpenPost={() => undefined} />);
       expect(index.match(/class="newsList"/g)).toHaveLength(1);
-      expect(index.match(/class="newsCard"/g)).toHaveLength(12);
+      expect(index.match(/class="newsCard"/g)).toHaveLength(editorialCount + 1);
       const list = renderToStaticMarkup(<EditorialArticleCards language={language} />);
-      expect(list.match(/class="newsCard"/g)).toHaveLength(11);
-      expect(list.match(/<img /g)).toHaveLength(11);
+      expect(list.match(/class="newsCard"/g)).toHaveLength(editorialCount);
+      expect(list.match(/<img /g)).toHaveLength(editorialCount);
       const latest = renderToStaticMarkup(<EditorialArticleCards language={language} limit={2} />);
       expect(latest.match(/class="latestNewsCard"/g)).toHaveLength(2);
     }

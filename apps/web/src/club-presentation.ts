@@ -1,4 +1,21 @@
 import type { TimeRange } from "./availability";
+import type { LanguageCode } from "./i18n";
+import translatedPrices from "./editorial-prices.json";
+
+export function localizedClubPrice(club: { slug: string; priceInfo: string }, language: LanguageCode): string {
+  if (language === "cz") return club.priceInfo;
+  return (translatedPrices[language] as Record<string, string>)[club.slug] ?? club.priceInfo;
+}
+
+export function clubSearchDescription(club: { name: string; address: string; courtCount: number }, language: LanguageCode): string {
+  if (language === "cz") {
+    return `${club.name}: ${czechCourtCount(club.courtCount)}, ${club.address}. Zkontrolujte volné termíny a přejděte do oficiální rezervace.`;
+  }
+  if (language === "ua") {
+    return `${club.name}, ${club.address}. Кількість падел-кортів: ${club.courtCount}. Перевірте вільні години й перейдіть до офіційного бронювання.`;
+  }
+  return `${club.name}: ${club.courtCount} padel ${club.courtCount === 1 ? "court" : "courts"} at ${club.address}. Check available times and open the club’s booking system.`;
+}
 
 export function czechCourtCount(count: number): string {
   return `${count} ${count === 1 ? "padelový kurt" : count >= 2 && count <= 4 ? "padelové kurty" : "padelových kurtů"}`;

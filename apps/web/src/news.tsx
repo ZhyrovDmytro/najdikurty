@@ -1,7 +1,7 @@
 import React from "react";
 import { ArticleContents, ArticleLayout } from "./article-layout";
-import { ArrowRight, Bot, CalendarDays, ExternalLink, Instagram, Sparkles, Target, Video } from "lucide-react";
-import { EditorialArticleCards, EditorialLinks, generatedArticleImage } from "./editorial";
+import { ArrowRight, Bot, CalendarDays, ExternalLink, Instagram, Target, Video } from "lucide-react";
+import { BlogCard, EditorialArticleCards, EditorialLinks, editorialPath, generatedArticleImage } from "./editorial";
 import type { LanguageCode } from "./i18n";
 
 export const THE_COURT_OPENING_SLUG = "the-court-opening";
@@ -26,13 +26,14 @@ export type NewsArticle = {
   translations: Record<LanguageCode, LocalizedArticle>;
 };
 
-const newsCopy: Record<LanguageCode, { title: string; intro: string; latestTitle: string; latestIntro: string; readArticle: string; published: string }> = {
+const newsCopy: Record<LanguageCode, { title: string; intro: string; latestTitle: string; latestIntro: string; blogLink: string; searchLink: string; published: string }> = {
   cz: {
     title: "Články o padelu",
     intro: "Průvodci, výběry klubů, tipy pro hráče i novinky z padelové komunity v Praze a okolí.",
     latestTitle: "Nejnovější z blogu",
     latestIntro: "Novinky z padelových klubů v Praze a okolí.",
-    readArticle: "Přečíst článek",
+    blogLink: "Všechny články",
+    searchLink: "Najít volný kurt",
     published: "Publikováno"
   },
   en: {
@@ -40,7 +41,8 @@ const newsCopy: Record<LanguageCode, { title: string; intro: string; latestTitle
     intro: "Guides, club roundups, player tips, and stories from the padel community in and around Prague.",
     latestTitle: "Latest from the blog",
     latestIntro: "News from padel clubs in Prague and nearby.",
-    readArticle: "Read article",
+    blogLink: "Browse the blog",
+    searchLink: "Find a court",
     published: "Published"
   },
   ua: {
@@ -48,7 +50,8 @@ const newsCopy: Record<LanguageCode, { title: string; intro: string; latestTitle
     intro: "Гайди, добірки клубів, поради гравцям та історії падел-спільноти Праги й околиць.",
     latestTitle: "Нове в блозі",
     latestIntro: "Новини падел-клубів Праги та околиць.",
-    readArticle: "Читати статтю",
+    blogLink: "Усі статті",
+    searchLink: "Знайти корт",
     published: "Опубліковано"
   }
 };
@@ -255,111 +258,68 @@ function formattedDate(date: string, language: LanguageCode): string {
   }).format(new Date(`${date}T12:00:00+02:00`));
 }
 
-function articleImageUrl(article: NewsArticle): string {
-  return `${(import.meta.env?.BASE_URL ?? "/")}${article.imageUrl}`;
+function NewsCards({ language, onOpenPost, preview }: { language: LanguageCode; onOpenPost: (slug: string) => void; preview?: boolean }) {
+  return <>{NEWS_ARTICLES.map(article => {
+    const post = localizedNewsArticle(article, language);
+    return <BlogCard key={article.slug} href={newsPostPath(article.slug, language)} title={post.title} description={post.excerpt}
+      image={generatedArticleImage("club-opening", language)} preview={preview} onOpen={() => onOpenPost(article.slug)}
+      meta={<><span>{post.category}</span><time dateTime={article.publishedAt}>{formattedDate(article.publishedAt, language)}</time></>} />;
+  })}</>;
 }
 
-export function NewsIndexPage({ language, onOpenPost }: { language: LanguageCode; onOpenPost: (slug: string) => void }) {
+export function NewsIndexPage({ language, onOpenPost, inlinePromotion }: { language: LanguageCode; onOpenPost: (slug: string) => void; inlinePromotion?: React.ReactNode }) {
   const copy = newsCopy[language];
-
   return (
     <section className="newsPage" aria-labelledby="news-title">
       <header className="newsHero">
-        <span className="newsEyebrow"><Sparkles size={16} /> HLEDEJKURTY</span>
-        <h1 id="news-title">{copy.title}</h1>
-        <p>{copy.intro}</p>
+        <div><h1 id="news-title">{copy.title}</h1><p>{copy.intro}</p></div>
+        <a className="uiButton uiButton-md uiButton-secondary" href={editorialPath("/", language)}>{copy.searchLink}<ArrowRight size={16} aria-hidden="true" /></a>
       </header>
-      <EditorialLinks language={language} />
       <div className="newsList">
         <EditorialArticleCards language={language} />
-        {NEWS_ARTICLES.map((article) => {
-          const post = localizedNewsArticle(article, language);
-          return (
-            <article className="newsCard" key={article.slug}>
-              <a href={newsPostPath(article.slug, language)} onClick={(event) => { event.preventDefault(); onOpenPost(article.slug); }}>
-                <img src={articleImageUrl(article)} alt={generatedArticleImage("club-opening", language).alt} srcSet={generatedArticleImage("club-opening", language).srcSet} sizes="(max-width: 700px) 100vw, 600px" width="1200" height="670" />
-              </a>
-              <div className="newsCardBody">
-                <div className="newsMeta"><span>{post.category}</span><time dateTime={article.publishedAt}>{formattedDate(article.publishedAt, language)}</time></div>
-                <h2><a href={newsPostPath(article.slug, language)} onClick={(event) => { event.preventDefault(); onOpenPost(article.slug); }}>{post.title}</a></h2>
-                <p>{post.excerpt}</p>
-                <a className="newsReadMore" href={newsPostPath(article.slug, language)} onClick={(event) => { event.preventDefault(); onOpenPost(article.slug); }}>
-                  {copy.readArticle}<ArrowRight size={17} />
-                </a>
-              </div>
-            </article>
-          );
-        })}
+        {inlinePromotion}
+        <NewsCards language={language} onOpenPost={onOpenPost} />
       </div>
+      <EditorialLinks language={language} />
     </section>
   );
 }
 
 export function LatestNewsCards({ language, onOpenPost }: { language: LanguageCode; onOpenPost: (slug: string) => void }) {
   const copy = newsCopy[language];
-  const latestArticles = [...NEWS_ARTICLES]
-    .sort((first, second) => second.publishedAt.localeCompare(first.publishedAt))
-    .slice(0, 3);
-
   return (
     <section className="latestNews" aria-labelledby="latest-news-title">
-      <EditorialLinks language={language} />
       <header className="latestNewsHeader">
-        <div>
-          <h2 id="latest-news-title">{copy.latestTitle}</h2>
-          <p>{copy.latestIntro}</p>
-        </div>
+        <div><h2 id="latest-news-title">{copy.latestTitle}</h2><p>{copy.latestIntro}</p></div>
+        <a className="uiButton uiButton-md uiButton-secondary" href={newsPath(language)}>{copy.blogLink}<ArrowRight size={16} aria-hidden="true" /></a>
       </header>
       <div className="latestNewsGrid">
         <EditorialArticleCards language={language} limit={2} />
-        {latestArticles.map((article) => {
-          const post = localizedNewsArticle(article, language);
-          const href = newsPostPath(article.slug, language);
-          const openPost = (event: React.MouseEvent<HTMLAnchorElement>) => {
-            event.preventDefault();
-            onOpenPost(article.slug);
-          };
-
-          return (
-            <article className="latestNewsCard" key={article.slug}>
-              <a className="latestNewsImage" href={href} onClick={openPost}>
-                <img src={articleImageUrl(article)} alt={generatedArticleImage("club-opening", language).alt} srcSet={generatedArticleImage("club-opening", language).srcSet} sizes="(max-width: 700px) 100vw, 600px" width="1200" height="670" />
-              </a>
-              <div className="latestNewsCardBody">
-                <div className="newsMeta">
-                  <span>{post.category}</span>
-                  <time dateTime={article.publishedAt}>{formattedDate(article.publishedAt, language)}</time>
-                </div>
-                <h3><a href={href} onClick={openPost}>{post.title}</a></h3>
-                <p>{post.excerpt}</p>
-                <a className="newsReadMore" href={href} onClick={openPost}>{copy.readArticle}<ArrowRight size={17} /></a>
-              </div>
-            </article>
-          );
-        })}
+        <NewsCards language={language} onOpenPost={onOpenPost} preview />
       </div>
     </section>
   );
 }
 
-export function NewsArticlePage({ article, language, onOpenClub }: { article: NewsArticle; language: LanguageCode; onOpenClub: () => void }) {
+export function NewsArticlePage({ article, language, onOpenClub, inlinePromotion, endPromotion }: { article: NewsArticle; language: LanguageCode; onOpenClub: () => void; inlinePromotion?: React.ReactNode; endPromotion?: React.ReactNode }) {
   const post = localizedNewsArticle(article, language);
   const copy = newsCopy[language];
   const icons = [<Target size={22} />, <Bot size={22} />, <Video size={22} />];
 
   return (
-    <ArticleLayout title={post.title} description={post.excerpt}
+    <ArticleLayout language={language} title={post.title} description={post.excerpt}
       meta={<div className="newsMeta"><span>{post.category}</span><a rel="author" href={language === "cz" ? "/about/" : `/${language}/about/`}>Redakce HLEDEJKURTY · Dmytro Zhyrov</a><time dateTime={article.modifiedAt}>{language === "cz" ? "Aktualizováno" : language === "en" ? "Updated" : "Оновлено"} {formattedDate(article.modifiedAt, language)}</time><time dateTime={article.publishedAt}><CalendarDays size={15} /> {copy.published} {formattedDate(article.publishedAt, language)}</time></div>}
       image={generatedArticleImage("club-opening", language)}>
-        <p className="newsLead">{post.intro}</p>
         <ArticleContents headings={post.sections.map(section => section.title)} language={language} />
+        <p className="newsLead">{post.intro}</p>
         <section className="newsHighlights" aria-label={post.category}>
           {post.highlights.map((highlight, index) => (
             <div className="newsHighlight" key={highlight.title}>{icons[index]}<h2>{highlight.title}</h2><p>{highlight.body}</p></div>
           ))}
         </section>
         {post.sections.map((section, index) => (
-          <section className="newsArticleSection" aria-labelledby={`section-${index + 1}`} key={section.title}>
+          <React.Fragment key={section.title}>
+          <section className="newsArticleSection" aria-labelledby={`section-${index + 1}`}>
             <h2 id={`section-${index + 1}`}>{section.title}</h2>
             {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             {section.clubLinkLabel ? (
@@ -368,6 +328,8 @@ export function NewsArticlePage({ article, language, onOpenClub }: { article: Ne
               </a>
             ) : null}
           </section>
+          {index === Math.floor((post.sections.length - 1) / 2) ? inlinePromotion : null}
+          </React.Fragment>
         ))}
         <section className="newsArticleSection">
           <h2>{language === "cz" ? "Zdroje a ověření" : language === "en" ? "Sources and verification" : "Джерела та перевірка"}</h2>
@@ -383,6 +345,7 @@ export function NewsArticlePage({ article, language, onOpenClub }: { article: Ne
           <a className="uiButton uiButton-md" href="https://www.instagram.com/the_court_padel_/" target="_blank" rel="noreferrer">{post.instagramLabel}<Instagram size={16} /></a>
           <a className="uiButton uiButton-md" href="https://thecourt.cz/" target="_blank" rel="noreferrer">{post.sourceLabel}<ExternalLink size={16} /></a>
         </div>
+        {endPromotion}
     </ArticleLayout>
   );
 }

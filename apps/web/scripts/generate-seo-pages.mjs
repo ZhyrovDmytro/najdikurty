@@ -1,7 +1,8 @@
-import { czechCourtCount, formatOpeningHours } from "../src/club-presentation.ts";
+import { AxyroPromotion } from "../src/axyro-promotion.tsx";
+import { clubSearchDescription, czechCourtCount, formatOpeningHours, localizedClubPrice } from "../src/club-presentation.ts";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ClubEditorial, ClubPriceEvidence, DataMethodology, EditorialArticleCards, EditorialLinks, EditorialPage, editorialImage, EDITORIAL_DATE, EDITORIAL_MODIFIED_DATE, EDITORIAL_PAGES, editorialClubs } from "../src/editorial.tsx";
+import { ClubEditorial, ClubBookingNotes, DataMethodology, EditorialArticleCards, EditorialLinks, EditorialPage, editorialImage, EDITORIAL_DATE, EDITORIAL_MODIFIED_DATE, EDITORIAL_PAGES, editorialClubs } from "../src/editorial.tsx";
 import { NEWS_ARTICLES, NewsArticlePage, NewsIndexPage, localizedNewsArticle } from "../src/news.tsx";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -40,12 +41,12 @@ const copy = {
       club: [["Dostupnost a oficiální rezervace", "HLEDEJKURTY ukládá dostupnost pro dnešek a následujících sedm dní a podporované zdroje během dne pravidelně obnovuje. Termíny se mohou mezi kontrolami změnit, proto v oficiálním systému klubu potvrďte kurt, konečnou cenu a podmínky rezervace."], ["Porovnejte padelové kluby v Praze", "Prohlédněte si všechny sledované kluby a porovnejte adresy, počet kurtů, ceny, vybavení, podporu Multisport a poslední dostupnost před výběrem místa pro hru. Rezervaci vždy dokončete u konkrétního provozovatele."], ["Aktuální informace před hrou", "Dostupnost a zveřejněné ceny mají informativní charakter. Před cestou zkontrolujte oficiální systém, provozní dobu a pravidla klubu, protože rezervace ostatních hráčů mohou dostupný termín rychle změnit."]]
     },
     labels: ["Adresa", "Kurty", "Cena", "Aktuální zveřejněné ceny najdete v přehledu klubu", "Klub uvádí podporu Multisport.", "Přijímané platební metody ověřte přímo u klubu.", "Všechny sledované kluby", "Hledat dostupnost kurtů", "Informace o klubu"],
-    count: czechCourtCount, clubTitle: (club) => `${club.name} – ${club.locality}: ceník a rezervace | HLEDEJKURTY`, clubDescription: (club) => `${club.name}: ${czechCourtCount(club.courtCount)}, ${club.address}. Zkontrolujte volné časy, zveřejněné ceny a rezervujte přes oficiální systém.`
+    count: czechCourtCount, clubTitle: (club) => `${club.name} – ${club.locality}: ceník a rezervace | HLEDEJKURTY`
   },
   en: {
     nav: ["Search availability", "Clubs", "Blog", "How it works", "Privacy", "Terms", "Cookies"],
     pages: {
-      home: ["Free padel courts in Prague in one place | HLEDEJKURTY", "Find free padel courts in Prague in one place. Compare availability, prices, court types, and Multisport, then book directly with the club.", "Find free padel courts in Prague in one place", "Compare regularly updated availability from supported Prague padel clubs in a single overview, then complete your reservation in the club's official booking system."],
+      home: ["Available padel courts in Prague | HLEDEJKURTY", "Find available padel courts in Prague. Compare times, prices, indoor and outdoor courts, and MultiSport, then book directly with the club.", "Find available padel courts in Prague", "Compare regularly updated availability from supported Prague padel clubs in a single overview, then complete your reservation in the club's official booking system."],
       allClubs: ["Padel clubs in Prague | HLEDEJKURTY", "Browse padel clubs in Prague with addresses, court counts, indoor or outdoor facilities, published prices, Multisport information, and booking links.", "All padel clubs", "Compare tracked padel clubs around Prague and open a detailed page for court information, prices, availability, and official booking links."],
       about: ["About the Prague padel court finder | HLEDEJKURTY", "Learn how HLEDEJKURTY collects and presents padel court availability for supported clubs in Prague and how to confirm a booking.", "How the padel court finder works", "HLEDEJKURTY regularly gathers padel availability from supported club booking systems around Prague. Search by date, duration, court count, time window, and indoor or outdoor preference."],
       privacy: ["Privacy Policy | HLEDEJKURTY", "Read the HLEDEJKURTY privacy policy, including browser preferences, analytics, infrastructure logs, and visitor rights.", "Privacy Policy", "HLEDEJKURTY is operated by Dmytro Zhyrov. The service does not create visitor accounts, take payments, or accept court bookings. This policy explains the limited technical data used to operate the service."],
@@ -58,7 +59,7 @@ const copy = {
       club: [["Availability and official booking", "HLEDEJKURTY stores availability for today and the next seven days and refreshes supported sources throughout the day. Times can change between checks, so open the venue's official reservation system to confirm the court, final price, and booking conditions."], ["Compare padel clubs in Prague", "Browse every tracked venue to compare addresses, court counts, prices, facilities, Multisport support, and recent availability before choosing where to play. Complete every reservation directly with the selected venue."], ["Current information before playing", "Availability and published prices are informational. Before travelling, check the official booking system, opening hours, and club rules because reservations made by other players can change an available time quickly."]]
     },
     labels: ["Address", "Courts", "Price", "Check current published prices in the club overview", "The club publishes Multisport support.", "Confirm accepted payment methods with the club.", "All tracked clubs", "Search court availability", "Club information"],
-    count: (n) => `${n} padel courts`, clubTitle: (club) => `${club.name} – ${club.locality}: padel | HLEDEJKURTY`, clubDescription: (club) => `${club.name}: ${club.courtCount} padel courts at ${club.address}. Check available times, published prices, and book through the official system.`
+    count: (n) => `${n} padel courts`, clubTitle: (club) => `${club.name} – ${club.locality}: padel | HLEDEJKURTY`
   },
   ua: {
     nav: ["Пошук доступності", "Клуби", "Статті", "Як це працює", "Конфіденційність", "Умови", "Cookies"],
@@ -76,7 +77,7 @@ const copy = {
       club: [["Доступність та офіційне бронювання", "HLEDEJKURTY зберігає доступність для сьогоднішнього дня та наступних семи днів і регулярно оновлює підтримувані джерела. Час може змінитися між перевірками, тому підтвердьте корт, кінцеву ціну й умови в офіційній системі клубу."], ["Порівняйте падел-клуби у Празі", "Перегляньте всі відстежувані клуби та порівняйте адреси, кількість кортів, ціни, обладнання, підтримку Multisport й останню доступність перед вибором місця для гри. Завершуйте бронювання безпосередньо в обраному закладі."], ["Актуальна інформація перед грою", "Доступність та опубліковані ціни мають інформаційний характер. Перед поїздкою перевірте офіційну систему, години роботи й правила клубу, адже бронювання інших гравців може швидко змінити вільний час."]]
     },
     labels: ["Адреса", "Корти", "Ціна", "Актуальні опубліковані ціни перевіряйте в огляді клубу", "Клуб повідомляє про підтримку Multisport.", "Уточніть способи оплати безпосередньо в клубі.", "Усі відстежувані клуби", "Шукати доступність кортів", "Інформація про клуб"],
-    count: (n) => `${n} падел-кортів`, clubTitle: (club) => `${club.name} – ${club.locality}: падел | HLEDEJKURTY`, clubDescription: (club) => `${club.name}: ${club.courtCount} падел-кортів, ${club.address}. Перевірте вільний час, опубліковані ціни та бронюйте в офіційній системі.`
+    count: (n) => `${n} падел-кортів`, clubTitle: (club) => `${club.name} – ${club.locality}: падел | HLEDEJKURTY`
   }
 };
 
@@ -92,7 +93,7 @@ const basePages = [
 ].map(([key, basePath, club]) => ({ key, basePath, club, lastModified: ["home", "allClubs", "club", "news", "newsArticle", "about"].includes(key) ? EDITORIAL_DATE : SEO_CONTENT_LAST_MODIFIED }));
 const pages = [
   ...languages.flatMap((language) => basePages.map((page) => localizePage(page, language))),
-  ...EDITORIAL_PAGES.map(editorial => ({ key: "editorial", basePath: editorial.basePath, path: editorial.path, language: languages.find(language => language.code === editorial.language), title: `${editorial.title} | HLEDEJKURTY`, description: editorial.description, h1: editorial.title, body: editorial.intro, lastModified: EDITORIAL_MODIFIED_DATE, editorial }))
+  ...EDITORIAL_PAGES.map(editorial => ({ key: "editorial", basePath: editorial.basePath, path: editorial.path, language: languages.find(language => language.code === editorial.language), title: `${editorial.title} | HLEDEJKURTY`, description: editorial.description, h1: editorial.title, body: editorial.intro, lastModified: editorial.publishedAt ?? EDITORIAL_MODIFIED_DATE, editorial }))
 ];
 
 for (const page of pages) {
@@ -108,7 +109,7 @@ function localizePage(page, language) {
   const localizedNews = newsContent[language.code];
   if (page.key === "news") {
     const [title, description, h1, body] = localizedNews.index;
-    return { ...page, language, path: localPath(page.basePath, language), title, description, h1, body, news: localizedNews };
+    return { ...page, language, path: localPath(page.basePath, language), title, description, h1, body, news: localizedNews, lastModified: language.code === "cz" ? EDITORIAL_PAGES[0].publishedAt ?? page.lastModified : page.lastModified };
   }
   if (page.key === "newsArticle") {
     const selectedArticle = NEWS_ARTICLES.find(article => page.basePath === `/blog/${article.slug}/`);
@@ -117,9 +118,9 @@ function localizePage(page, language) {
   }
   if (!page.club) {
     const [title, description, h1, body] = localized.pages[page.key];
-    return { ...page, language, path: localPath(page.basePath, language), title, description, h1, body };
+    return { ...page, language, path: localPath(page.basePath, language), title, description, h1, body, lastModified: page.key === "home" && language.code === "en" ? "2026-11-26" : page.lastModified };
   }
-  return { ...page, language, path: localPath(page.basePath, language), title: localized.clubTitle(page.club), description: localized.clubDescription(page.club), h1: language.code === "cz" ? `${page.club.name} – padelové kurty, ceník a rezervace` : page.club.name, body: `${page.club.name}: ${localized.count(page.club.courtCount)} — ${page.club.address}. ${page.club.priceInfo}` };
+  return { ...page, language, path: localPath(page.basePath, language), lastModified: "2026-11-26", title: localized.clubTitle(page.club), description: clubSearchDescription(page.club, language.code), h1: language.code === "cz" ? `${page.club.name} – padelové kurty, ceník a rezervace` : page.club.name, body: `${page.club.name}: ${localized.count(page.club.courtCount)} — ${page.club.address}.` };
 }
 
 function renderPage(page) {
@@ -146,43 +147,50 @@ function visibleContent(page) {
   const localized = copy[page.language.code];
   const [search, clubsLabel, newsLabel, about, privacy, terms, cookies] = localized.nav;
   const clubLinks = (page.key === "home" ? clubs.filter(club => ["padel-powers-smichov", "padel-dzus", "the-court"].includes(club.slug)) : clubs).map((club) => `<li><a href="${localPath(`/clubs/${club.slug}/`, page.language)}">${escapeHtml(club.name)}</a><span>${escapeHtml(localized.count(club.courtCount))} · ${escapeHtml(club.address)}</span></li>`).join("");
+  const promotion = (variant) => renderToStaticMarkup(React.createElement(AxyroPromotion, { language: page.language.code, variant }));
+  const sidePromotion = promotion("side");
+  const inlinePromotion = React.createElement("div", { className: "axyroInline" },
+    React.createElement(AxyroPromotion, { language: page.language.code, variant: "side" }));
+  const endPromotion = React.createElement(AxyroPromotion, { language: page.language.code, variant: "article" });
   let details = "";
   if (page.key === "home") details = `${sections(localized.sections.home)}${renderToStaticMarkup(React.createElement(EditorialLinks, { language: page.language.code })) + `<div class="latestNewsGrid">${renderToStaticMarkup(React.createElement(EditorialArticleCards, { limit: 2, language: page.language.code }))}</div>`}<section><h2>${escapeHtml(clubsLabel)}</h2><p>${escapeHtml(localized.sections.home[2][1])}</p><ul class="seoPrerenderClubs">${clubLinks}</ul></section>`;
   else if (page.key === "allClubs") details = `${sections(localized.sections.clubs)}<section><h2>${escapeHtml(localized.labels[6])}</h2><ul class="seoPrerenderClubs">${clubLinks}</ul></section>`;
-  else if (page.key === "news") details = renderToStaticMarkup(React.createElement(NewsIndexPage, { language: page.language.code, onOpenPost: () => {} }));
-  else if (page.editorial) details = renderToStaticMarkup(React.createElement(EditorialPage, { page: page.editorial }));
-  else if (page.key === "newsArticle") details = renderToStaticMarkup(React.createElement(NewsArticlePage, { article: page.selectedArticle, language: page.language.code, onOpenClub: () => {} }));
+  else if (page.key === "news") details = renderToStaticMarkup(React.createElement(NewsIndexPage, { language: page.language.code, inlinePromotion, onOpenPost: () => {} }));
+  else if (page.editorial) details = renderToStaticMarkup(React.createElement(EditorialPage, { page: page.editorial, inlinePromotion, endPromotion: page.editorial.kind === "article" ? endPromotion : undefined }));
+  else if (page.key === "newsArticle") details = renderToStaticMarkup(React.createElement(NewsArticlePage, { article: page.selectedArticle, language: page.language.code, inlinePromotion, endPromotion, onOpenClub: () => {} }));
   else if (page.key === "about") details = renderToStaticMarkup(React.createElement(DataMethodology, { language: page.language.code }));
   else if (page.club) details = clubDetails(page.club, page.language);
   else details = `<section><h2>${escapeHtml(about)}</h2><p><a href="${localPath("/clubs/", page.language)}">${escapeHtml(localized.sections.clubs[0][1])}</a></p></section>`;
-  return `<main class="seoPrerender"><header class="seoPrerenderHeader"><a class="seoPrerenderBrand" href="${localPath("/", page.language)}">HLEDEJKURTY</a><nav class="seoPrerenderNav" aria-label="Primary navigation"><a href="${localPath("/", page.language)}">${escapeHtml(search)}</a><a href="${localPath("/clubs/", page.language)}">${escapeHtml(clubsLabel)}</a><a href="${localPath("/blog/", page.language)}">${escapeHtml(newsLabel)}</a><a href="${localPath("/about/", page.language)}">${escapeHtml(about)}</a></nav></header>${visibleBreadcrumbs(page)}${page.key === "newsArticle" || page.key === "news" || page.editorial ? details : `<article><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.body)}</p>${details}</article>`}<footer class="seoPrerenderFooter">${renderToStaticMarkup(React.createElement(EditorialLinks, { language: page.language.code }))}<a href="${localPath("/blog/", page.language)}">${escapeHtml(newsLabel)}</a><a href="${localPath("/about/", page.language)}">${escapeHtml(about)}</a><a href="${localPath("/privacy-policy/", page.language)}">${escapeHtml(privacy)}</a><a href="${localPath("/terms-of-use/", page.language)}">${escapeHtml(terms)}</a><a href="${localPath("/cookie-policy/", page.language)}">${escapeHtml(cookies)}</a></footer></main>`;
+  return `<main class="seoPrerender"><header class="seoPrerenderHeader"><a class="seoPrerenderBrand" href="${localPath("/", page.language)}">HLEDEJKURTY</a><nav class="seoPrerenderNav" aria-label="Primary navigation"><a href="${localPath("/", page.language)}">${escapeHtml(search)}</a><a href="${localPath("/clubs/", page.language)}">${escapeHtml(clubsLabel)}</a><a href="${localPath("/blog/", page.language)}">${escapeHtml(newsLabel)}</a><a href="${localPath("/about/", page.language)}">${escapeHtml(about)}</a></nav></header>${promotion("topbar")}${visibleBreadcrumbs(page)}<div class="axyroPageLayout"><div class="axyroPageContent">${page.key === "newsArticle" || page.key === "news" || page.editorial ? details : `<article><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.body)}</p>${details}</article>`}</div><aside class="axyroDesktopRail">${sidePromotion}</aside></div>${page.editorial || page.key === "newsArticle" || page.key === "news" ? "" : `<div class="axyroInline">${sidePromotion}</div>`}<footer class="seoPrerenderFooter">${renderToStaticMarkup(React.createElement(EditorialLinks, { language: page.language.code }))}<a href="${localPath("/blog/", page.language)}">${escapeHtml(newsLabel)}</a><a href="${localPath("/about/", page.language)}">${escapeHtml(about)}</a><a href="${localPath("/privacy-policy/", page.language)}">${escapeHtml(privacy)}</a><a href="${localPath("/terms-of-use/", page.language)}">${escapeHtml(terms)}</a><a href="${localPath("/cookie-policy/", page.language)}">${escapeHtml(cookies)}</a></footer></main>`;
 }
 
 function clubDetails(club, language) {
   const localized = copy[language.code];
   const multisport = club.acceptsMultisport ? localized.labels[4] : localized.labels[5];
   const singles = club.hasSinglesCourt ? `<li><strong>1vs1</strong><span>${language.code === "cz" ? "1 tréninkový kurt 1vs1" : language.code === "ua" ? "1 тренувальний корт 1vs1" : "1 training court 1vs1"}</span></li>` : "";
-  return `<section><h2>${escapeHtml(localized.labels[8])}</h2><ul class="seoPrerenderFacts"><li><strong>${escapeHtml(localized.labels[0])}</strong><span>${escapeHtml(club.address)}</span></li><li><strong>${escapeHtml(localized.labels[1])}</strong><span>${escapeHtml(localized.count(club.courtCount))}</span></li>${singles}<li><strong>${escapeHtml(localized.labels[2])}</strong><span>${escapeHtml(club.priceInfo)}</span></li><li><strong>Multisport</strong><span>${escapeHtml(multisport)}</span></li></ul></section>${pageClubExtras(club, language)}${sections(language.code === "cz" ? [localized.sections.club[0]] : localized.sections.club)}<a class="seoPrerenderCta" href="${localPath("/", language)}">${escapeHtml(localized.labels[7])}</a>`;
+  return `<section><h2>${escapeHtml(localized.labels[8])}</h2><ul class="seoPrerenderFacts"><li><strong>${escapeHtml(localized.labels[0])}</strong><span>${escapeHtml(club.address)}</span></li><li><strong>${escapeHtml(localized.labels[1])}</strong><span>${escapeHtml(localized.count(club.courtCount))}</span></li>${singles}<li><strong>${escapeHtml(localized.labels[2])}</strong><span>${escapeHtml(localizedClubPrice(club, language.code))}</span></li><li><strong>Multisport</strong><span>${escapeHtml(multisport)}</span></li></ul></section>${pageClubExtras(club, language)}${sections(language.code === "cz" ? [localized.sections.club[0]] : localized.sections.club)}<a class="seoPrerenderCta" href="${localPath("/", language)}">${escapeHtml(localized.labels[7])}</a>`;
 }
 
 function pageClubExtras(club, language) {
   const labels = language.code === "cz" ? ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"] : language.code === "en" ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
   const hours = formatOpeningHours(club.openingHours, labels, language.code === "cz" ? "Denně" : language.code === "en" ? "Daily" : "Щодня", "—");
   const courtType = club.courtTypes.map(type => language.code === "cz" ? type === "indoor" ? "kryté" : "venkovní" : language.code === "ua" ? type === "indoor" ? "криті" : "відкриті" : type).join(" / ");
-  const facts = `<p><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(club.address)}">${escapeHtml(club.address)}</a></p><p><a href="${escapeHtml(club.bookingPage)}">${escapeHtml(copy[language.code].nav[0])} – ${escapeHtml(club.name)}</a></p><p>${escapeHtml(courtType)}. ${escapeHtml(hours)}</p><p>${escapeHtml(club.phone)}</p>`;
-  return facts + (language.code === "cz" ? renderToStaticMarkup(React.createElement(ClubEditorial, { slug: club.slug })) : renderToStaticMarkup(React.createElement(ClubPriceEvidence, { slug: club.slug, language: language.code })));
+  const phone = /^\+?[\d ]+$/.test(club.phone) ? `<p><a href="tel:${club.phone.replaceAll(" ", "")}">${escapeHtml(club.phone)}</a></p>` : "";
+  const facts = `<p><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(club.address)}">${escapeHtml(club.address)}</a></p><p><a href="${escapeHtml(club.bookingPage)}">${escapeHtml(copy[language.code].nav[0])} – ${escapeHtml(club.name)}</a></p><p>${escapeHtml(courtType)}. ${escapeHtml(hours)}</p>${phone}`;
+  return facts + (language.code === "cz" ? renderToStaticMarkup(React.createElement(ClubEditorial, { slug: club.slug })) : renderToStaticMarkup(React.createElement(ClubBookingNotes, { slug: club.slug, language: language.code })));
 }
 function sections(values) { return values.map(([heading, body]) => `<section><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(body)}</p></section>`).join(""); }
 function socialAlt(page) { return page.club ? `${page.club.name} – padelové kurty` : page.key === "newsArticle" || page.editorial ? page.h1 : "HLEDEJKURTY – padelové kurty v Praze"; }
-function alternateUrls(basePath) { return languages.map((language) => [language.hreflang, new URL(localPath(basePath, language), SITE_ORIGIN).toString()]); }
+function alternateLanguages(page) { return page.editorial?.czechOnly ? [page.language] : languages; }
+function alternateUrls(page) { return alternateLanguages(page).map((language) => [language.hreflang, new URL(localPath(page.basePath, language), SITE_ORIGIN).toString()]); }
 function alternateTags(page) {
-  const og = languages.filter((language) => language.code !== page.language.code).map((language) => `    <meta property="og:locale:alternate" content="${language.og}" />`).join("\n");
-  const values = [...alternateUrls(page.basePath), ["x-default", new URL(page.basePath, SITE_ORIGIN).toString()]];
+  const og = alternateLanguages(page).filter((language) => language.code !== page.language.code).map((language) => `    <meta property="og:locale:alternate" content="${language.og}" />`).join("\n");
+  const values = [...alternateUrls(page), ["x-default", new URL(page.basePath, SITE_ORIGIN).toString()]];
   return `${og}\n${values.map(([lang, href]) => `    <link rel="alternate" hreflang="${lang}" href="${href}" />`).join("\n")}`;
 }
 function structuredData(page, canonical, image) {
   const content = { "@type": (page.key === "newsArticle" || page.editorial?.kind === "article") ? "BlogPosting" : "WebPage", "@id": `${canonical}#webpage`, name: page.title, description: page.description, url: canonical, image, inLanguage: page.language.html, isPartOf: { "@id": `${SITE_ORIGIN}/#website` } };
-  if (page.key === "newsArticle" || page.editorial?.kind === "article") Object.assign(content, { headline: page.h1, datePublished: page.selectedArticle?.publishedAt ?? EDITORIAL_DATE, dateModified: page.lastModified, mainEntityOfPage: canonical, author: { "@type": "Organization", name: "Redakce HLEDEJKURTY", url: `${SITE_ORIGIN}/about/` }, publisher: { "@type": "Organization", name: "HLEDEJKURTY", logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/logo.png` } } });
+  if (page.key === "newsArticle" || page.editorial?.kind === "article") Object.assign(content, { headline: page.h1, datePublished: page.selectedArticle?.publishedAt ?? page.editorial?.publishedAt ?? EDITORIAL_DATE, dateModified: page.lastModified, mainEntityOfPage: canonical, author: { "@type": "Organization", name: "Redakce HLEDEJKURTY", url: `${SITE_ORIGIN}/about/` }, publisher: { "@type": "Organization", name: "HLEDEJKURTY", logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/logo.png` } } });
   const breadcrumb = breadcrumbStructuredData(page, canonical);
   return { "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": `${SITE_ORIGIN}/#organization`, name: "HLEDEJKURTY", alternateName: "HLEDEJKURTY – padel Praha", url: `${SITE_ORIGIN}/`, email: "dmytrozhyrov@gmail.com", logo: `${SITE_ORIGIN}/logo-256.webp` }, { "@type": "WebSite", "@id": `${SITE_ORIGIN}/#website`, name: "HLEDEJKURTY", url: `${SITE_ORIGIN}/`, inLanguage: ["cs", "en", "uk"] }, content, ...(page.club ? [{ "@type": "SportsActivityLocation", "@id": `${canonical}#club`, name: page.club.name, address: { "@type": "PostalAddress", streetAddress: page.club.address, addressCountry: "CZ" }, image, url: canonical }] : []), ...(breadcrumb ? [breadcrumb] : []), ...(page.editorial && page.editorial.kind !== "article" ? [{ "@type": "ItemList", itemListElement: editorialClubs(page.editorial).map((club, index) => ({ "@type": "ListItem", position: index + 1, name: club.name, url: new URL(localPath(`/clubs/${club.slug}/`, page.language), SITE_ORIGIN).toString() })) }] : [])] };
 }
@@ -202,7 +210,7 @@ function visibleBreadcrumbs(page) {
   return `<nav aria-label="${page.language.code === "cz" ? "Drobečková navigace" : "Breadcrumbs"}"><ol class="breadcrumbs">${items.map((item, index) => `<li>${index === items.length - 1 ? `<span aria-current="page">${escapeHtml(item.name)}</span>` : `<a href="${new URL(item.item).pathname}">${escapeHtml(item.name)}</a>`}</li>`).join("")}</ol></nav>`;
 }
 function buildSitemap(values) {
-  const urls = values.map((page) => { const alternates = [...alternateUrls(page.basePath), ["x-default", new URL(page.basePath, SITE_ORIGIN).toString()]]; return `  <url>\n    <loc>${new URL(page.path, SITE_ORIGIN)}</loc>\n${alternates.map(([lang, href]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${href}" />`).join("\n")}\n    <lastmod>${page.lastModified}</lastmod>\n  </url>`; }).join("\n");
+  const urls = values.map((page) => { const alternates = [...alternateUrls(page), ["x-default", new URL(page.basePath, SITE_ORIGIN).toString()]]; return `  <url>\n    <loc>${new URL(page.path, SITE_ORIGIN)}</loc>\n${alternates.map(([lang, href]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${href}" />`).join("\n")}\n    <lastmod>${page.lastModified}</lastmod>\n  </url>`; }).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
 }
 function localPath(basePath, language) { return language.prefix ? (basePath === "/" ? `${language.prefix}/` : `${language.prefix}${basePath}`) : basePath; }

@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowUpRight, Bookmark, Trash2, X } from "lucide-react";
+import { ArrowUpRight, Trash2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "./ui";
+import { captureEvent } from "./posthog";
 import { normalizeSearchPreferences, type SearchPreferences } from "./search-preferences";
 import { readSavedSearches, savedSearchNameError, writeSavedSearches, type SavedSearch } from "./saved-searches";
 import type { LanguageCode } from "./i18n";
@@ -137,7 +138,7 @@ export function SavedSearchesPanel({ params, defaults, maximumDate, clubs, langu
       <SearchParameters params={search.params} clubs={clubs} language={language} />
       {(search.params.date < defaults.date || search.params.endDate > maximumDate) ? <p className="savedSearchDateNote">{t("savedSearches.expired")}</p> : null}
       {activeId === search.id ? <div className="savedSearchLoaded"><span>{t(changed ? "savedSearches.changed" : "savedSearches.loaded")}</span>{changed ? <Button size="sm" onClick={() => { setEditing(search); onSaveOpenChange(true); }}>{t("savedSearches.update")}</Button> : null}</div> : null}
-    </li>)}</ul> : <div className="savedSearchEmpty"><Bookmark size={24} strokeWidth={1.5} /><h3>{t("savedSearches.emptyTitle")}</h3><p>{t("savedSearches.emptyHint")}</p></div>}
+    </li>)}</ul> : <div className="savedSearchEmpty"><p>{t("savedSearches.emptyHint")}</p></div>}
     {deleted ? <div className="savedSearchUndo" role="status"><span>{t("savedSearches.deleted", { name: deleted.search.name })}</span><button type="button" onClick={() => {
       if (savedSearchNameError(deleted.search.name, searches)) { setStorageError(true); return; }
       const next = [...searches]; next.splice(deleted.index, 0, deleted.search);
@@ -151,6 +152,7 @@ export function SavedSearchesPanel({ params, defaults, maximumDate, clubs, langu
       const entry = { id: editing?.id ?? crypto.randomUUID(), name, params: { ...params, clubSlugs: [...params.clubSlugs] } };
       const next = editing ? searches.map(search => search.id === editing.id ? entry : search) : [entry, ...searches];
       if (!persist(next)) return false;
+      captureEvent("saved_search_saved", { action: editing ? "updated" : "created" });
       setActiveId(entry.id); setDeleted(null); closeSave();
       onMessage(t("savedSearches.saved", { name }));
       return true;

@@ -1,3 +1,4 @@
+import { AxyroPromotion } from "./axyro-promotion";
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -84,8 +85,8 @@ import {
   newsPostPath,
   type NewsArticle
 } from "./news";
-import { ClubEditorial, ClubPriceEvidence, DataMethodology, EditorialPage, EditorialLinks, editorialClubs, EDITORIAL_PAGES, EDITORIAL_DATE, EDITORIAL_MODIFIED_DATE, editorialImage, editorialPath, type Editorial } from "./editorial";
-import { czechCourtCount, formatOpeningHours, matchesDirectoryFilters, courtTypeForSelectedClubs } from "./club-presentation";
+import { ClubEditorial, ClubBookingNotes, DataMethodology, EditorialPage, EditorialLinks, editorialClubs, EDITORIAL_PAGES, EDITORIAL_DATE, EDITORIAL_MODIFIED_DATE, editorialImage, editorialPath, type Editorial } from "./editorial";
+import { clubSearchDescription, czechCourtCount, formatOpeningHours, localizedClubPrice, matchesDirectoryFilters, courtTypeForSelectedClubs } from "./club-presentation";
 import { lowestPrice } from "./pricing";
 import clubFactsData from "./club-facts.json";
 import { AdvancedSearch } from "./advanced-search";
@@ -151,12 +152,12 @@ const SITE_ORIGIN = "https://hledejkurty.cz";
 const SERVICE_OPERATOR_NAME = "Dmytro Zhyrov";
 const SOCIAL_IMAGE_URL = `${SITE_ORIGIN}/social-card.png`;
 const DEFAULT_META_DESCRIPTION =
-  "Find free padel courts in Prague in one place. Compare availability, prices, court types, and Multisport, then book directly with the club.";
+  "Find available padel courts in Prague. Compare times, prices, indoor and outdoor courts, and MultiSport, then book directly with the club.";
 
 interface SeoMeta {
   canonicalUrl: string;
   description: string;
-  alternateUrls: Record<LanguageCode, string>;
+  alternateUrls: Partial<Record<LanguageCode, string>>;
   imageUrl: string;
   jsonLd: Record<string, unknown>;
   locale: string;
@@ -264,6 +265,7 @@ interface LoadProgress {
 }
 
 interface AvailabilityLoadOptions {
+  source?: "manual" | "quick_search" | "saved_search" | "refresh";
   customEndTime?: string | null;
   customStartTime?: string | null;
   date?: string;
@@ -456,6 +458,9 @@ function App() {
         .map(club => ({ club, day, window }));
     });
     const loadId = ++loadSequenceRef.current;
+    const startedAt = performance.now();
+    let failedChecks = 0;
+    let loadFailed = false;
     setIsLoading(true);
     setAvailabilityByClub({});
     setAvailabilityByDate({});
@@ -482,6 +487,7 @@ function App() {
     }
     function fail(clubs: Club[], day: string, error: unknown) {
       if (loadSequenceRef.current !== loadId) return;
+      failedChecks += clubs.length;
       const reason = `${day}: ${error instanceof Error ? error.message : t("availability.failedLoad")}`;
       setFailedClubs(current => [...current, ...clubs.map(club => ({ club, reason, date: day }))]);
     }
@@ -519,9 +525,23 @@ function App() {
         });
       }
     } catch (error) {
+      loadFailed = true;
       if (loadSequenceRef.current === loadId) setLoadError(error instanceof Error ? error.message : t("availability.failedLoad"));
     } finally {
-      if (loadSequenceRef.current === loadId) setIsLoading(false);
+      if (loadSequenceRef.current === loadId) {
+        setIsLoading(false);
+        captureEvent("availability_load_finished", {
+          source: options.source ?? "club_detail",
+          backend: USE_DATABASE_SEARCH ? "database" : "availability",
+          club_slug: searchSelectedClubSlug,
+          club_count: targetClubs.length,
+          day_count: dates.length,
+          check_count: jobs.length,
+          failed_check_count: failedChecks,
+          load_failed: loadFailed,
+          elapsed_ms: Math.round(performance.now() - startedAt)
+        });
+      }
     }
   }
 
@@ -871,7 +891,7 @@ function App() {
         if (!response.ok) throw new Error(payload.error ?? `Refresh status failed (${response.status})`);
         if (hasManualRefreshCompleted(payload.results, clubSlugs, requestedAt)) {
           if (manualRefreshSequenceRef.current !== refreshSequence) return;
-          await loadAvailability();
+          await loadAvailability({ source: "refresh" });
           if (manualRefreshSequenceRef.current !== refreshSequence) return;
           setIsManualRefreshWaiting(false);
           setManualRefreshTone("success");
@@ -894,16 +914,22 @@ function App() {
     }
   }
 
+  const lastAnalyticsPath = useRef<string | null>(null);
   useEffect(() => {
+    if (!isAnalyticsEnabled()) {
+      lastAnalyticsPath.current = null;
+      return;
+    }
+    const path = window.location.pathname;
+    if (lastAnalyticsPath.current === path) return;
+    lastAnalyticsPath.current = path;
     capturePageView({
-      analytics_enabled: isAnalyticsEnabled(),
       club_slug: selectedClubSlug,
       article_slug: selectedArticleSlug,
       date: page === "clubs" ? date : undefined,
       language,
       page,
-      path: window.location.pathname,
-      search: window.location.search
+      path
     });
   }, [analyticsConsent, date, language, page, selectedArticleSlug, selectedClubSlug, selectedEditorialPath]);
 
@@ -934,7 +960,7 @@ function App() {
         });
         setHasSearchedAvailability(true);
         void requestLocationForDistances();
-        void loadAvailability();
+        void loadAvailability({ source: "manual" });
       }}
       type="button"
       variant="primary"
@@ -1030,6 +1056,15 @@ function App() {
     </div>
   );
 
+  const isSearchPage = page === "clubs" && !selectedClub && !selectedEditorial;
+  const trackAxyroClick = (placement: "below_topbar" | "sidebar" | "inline" | "article_end") =>
+    captureEvent("axyro_banner_clicked", { placement, page, language });
+  const sidebarPromotion = <AxyroPromotion language={language} variant="side" onActivate={() => trackAxyroClick("sidebar")} />;
+  const inlinePromotion = <div className="axyroInline">
+    <AxyroPromotion language={language} variant="side" onActivate={() => trackAxyroClick("inline")} />
+  </div>;
+  const articlePromotion = <AxyroPromotion language={language} variant="article" onActivate={() => trackAxyroClick("article_end")} />;
+
   return (
     <main className="appShell">
       <nav className={page !== "clubs" || selectedClub ? "topbar topbar-withBreadcrumbs" : "topbar"} aria-label={t("nav.pageNavigation")}>
@@ -1063,7 +1098,7 @@ function App() {
                 captureEvent("language_changed", { language: nextLanguage, previous_language: language });
                 localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage);
                 const currentUrlDate = new URLSearchParams(window.location.search).get("date");
-                const nextUrl = selectedEditorial ? editorialPath(selectedEditorial.basePath, nextLanguage) : localizedPageUrl(page, selectedClubSlug, selectedArticleSlug, nextLanguage, currentUrlDate);
+                const nextUrl = selectedEditorial ? selectedEditorial.czechOnly ? newsPath(nextLanguage) : editorialPath(selectedEditorial.basePath, nextLanguage) : localizedPageUrl(page, selectedClubSlug, selectedArticleSlug, nextLanguage, currentUrlDate);
                 window.location.assign(nextUrl);
               }}
             >
@@ -1098,6 +1133,7 @@ function App() {
           />
         </div>
       </nav>
+      <AxyroPromotion language={language} variant="topbar" onActivate={() => trackAxyroClick("below_topbar")} />
       {page !== "clubs" || selectedClub ? (
         <nav className="breadcrumbBar" aria-label={t("nav.pageNavigation")}>
           <Breadcrumbs
@@ -1112,22 +1148,25 @@ function App() {
         </nav>
       ) : null}
 
+      <div className={isSearchPage ? undefined : "axyroPageLayout"}>
+        <div className="axyroPageContent">
       {selectedEditorial ? (
-        <EditorialPage page={selectedEditorial} />
+        <EditorialPage page={selectedEditorial} inlinePromotion={inlinePromotion} endPromotion={selectedEditorial.kind === "article" ? articlePromotion : undefined} />
       ) : page === "about" ? (
-        <AboutPage onBrowseClubs={() => navigateToClubs("push")} />
+        <AboutPage inlinePromotion={inlinePromotion} onBrowseClubs={() => navigateToClubs("push")} />
       ) : page === "news" && selectedArticle ? (
-        <NewsArticlePage article={selectedArticle} language={language} onOpenClub={() => updateSelectedClub("the-court")} />
+        <NewsArticlePage article={selectedArticle} language={language} inlinePromotion={inlinePromotion} endPromotion={articlePromotion} onOpenClub={() => updateSelectedClub("the-court")} />
       ) : page === "news" ? (
-        <NewsIndexPage language={language} onOpenPost={(slug) => navigateToNews(slug, "push")} />
+        <NewsIndexPage inlinePromotion={inlinePromotion} language={language} onOpenPost={(slug) => navigateToNews(slug, "push")} />
       ) : page === "privacy" ? (
-        <PrivacyPage />
+        <PrivacyPage inlinePromotion={inlinePromotion} />
       ) : page === "terms" ? (
-        <TermsPage />
+        <TermsPage inlinePromotion={inlinePromotion} />
       ) : page === "cookies" ? (
-        <CookiePolicyPage />
+        <CookiePolicyPage inlinePromotion={inlinePromotion} />
       ) : page === "allClubs" ? (
         <AllClubsPage
+          inlinePromotion={inlinePromotion}
           clubs={trackedClubs}
           sort={allClubsSort}
           onSortChange={setAllClubsSort}
@@ -1145,6 +1184,24 @@ function App() {
             </section>
           ) : null}
           <Card className={`searchPanel ${!selectedClub ? "searchPanel-withSubmit" : ""}`}>
+          {!selectedClub ? (
+            <section className="quickSearches" aria-label={t("quickSearch.label")}>
+              <span>{t("quickSearch.label")}</span>
+              <div>
+                {quickSearchOptions.map((option) => (
+                  <Button
+                    disabled={isLoading}
+                    key={option.id}
+                    onClick={() => runQuickSearch(option.id, option.targetDate, option.startTime, option.endTime)}
+                    type="button"
+                    variant="ghost"
+                  >
+                    {option.label}
+                  </Button>
+                ))}
+              </div>
+            </section>
+          ) : null}
         <div className="uiField searchField searchField-date">
           <span className="uiFieldLabel">
             <span className="uiFieldIcon">
@@ -1154,7 +1211,7 @@ function App() {
           </span>
           <DateCalendarPicker
             value={date}
-            label={t("club.date")}
+            label={t(selectedClub ? "club.date" : "advanced.startDate")}
             minDate={currentPragueDate}
             maxDate={maximumSelectableDate}
             language={language}
@@ -1166,6 +1223,24 @@ function App() {
           <DateCalendarPicker label={t("advanced.endDate")} value={endDate < date ? date : endDate} minDate={date} maxDate={maximumSelectableDate} language={language}
             onChange={value => { setEndDate(value); setHasSearchedAvailability(false); clearAvailabilityResults(); }} />
         </div> : null}
+        <Field icon={<Timer size={16} />} label={t("club.startTime")} className="searchField searchField-startTime">
+          <Select value={timeWindow.start} onChange={(event) => updateStartTime(event.target.value)} disabled={timeOptions.length === 0}>
+            {startTimeOptions.map((time) => (
+              <option value={time} key={time}>
+                {time}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field icon={<Timer size={16} />} label={t("club.endTime")} className="searchField searchField-endTime">
+          <Select value={timeWindow.end} onChange={(event) => updateEndTime(event.target.value)} disabled={timeOptions.length === 0}>
+            {endTimeOptions.map((time) => (
+              <option value={time} key={time}>
+                {time}
+              </option>
+            ))}
+          </Select>
+        </Field>
         <Field icon={<UsersRound size={16} />} label={t("club.needed")} className="searchField">
           <Select
             value={courtsNeeded}
@@ -1234,24 +1309,6 @@ function App() {
             <option value="outdoor">{t("club.outdoor")}</option>
           </Select>
         </Field>
-        <Field icon={<Timer size={16} />} label={t("club.startTime")} className="searchField searchField-startTime">
-          <Select value={timeWindow.start} onChange={(event) => updateStartTime(event.target.value)} disabled={timeOptions.length === 0}>
-            {startTimeOptions.map((time) => (
-              <option value={time} key={time}>
-                {time}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field icon={<Timer size={16} />} label={t("club.endTime")} className="searchField searchField-endTime">
-          <Select value={timeWindow.end} onChange={(event) => updateEndTime(event.target.value)} disabled={timeOptions.length === 0}>
-            {endTimeOptions.map((time) => (
-              <option value={time} key={time}>
-                {time}
-              </option>
-            ))}
-          </Select>
-        </Field>
         {!selectedClub ? <div className="searchField searchField-submit">{searchAvailabilityButton}</div> : null}
         {searchTimeError ? <p className="searchTimeError" role="alert">{t("savedSearches.timeWindowError")}</p> : null}
         {!selectedClub ? <AdvancedSearch
@@ -1272,26 +1329,8 @@ function App() {
           searchButton={searchAvailabilityButton}
         /> : null}
           </Card>
+          {inlinePromotion}
           {searchMessage && !selectedClub ? <p className="searchFeedback" role="status">{searchMessage}</p> : null}
-
-          {!selectedClub ? (
-            <section className="quickSearches" aria-label={t("quickSearch.label")}>
-              <span>{t("quickSearch.label")}</span>
-              <div>
-                {quickSearchOptions.map((option) => (
-                  <Button
-                    disabled={isLoading}
-                    key={option.id}
-                    onClick={() => runQuickSearch(option.id, option.targetDate, option.startTime, option.endTime)}
-                    type="button"
-                    variant="ghost"
-                  >
-                    {option.label}
-                  </Button>
-                ))}
-              </div>
-            </section>
-          ) : null}
 
           {shouldShowMainResults ? (
             <section className="resultBar">
@@ -1403,15 +1442,18 @@ function App() {
             />
           )}
         </div>
-        {!selectedClub ? <SavedSearchesPanel
+        {!selectedClub ? <div className="axyroSearchRail"><SavedSearchesPanel
           params={currentSearchPreferences} defaults={{ ...defaultSearch, date: currentPragueDate }} maximumDate={maximumSelectableDate}
           clubs={FETCHABLE_CLUBS} language={language}
           open={savedSearchesOpen} onOpenChange={setSavedSearchesOpen}
           saveOpen={saveSearchOpen} onSaveOpenChange={setSaveSearchOpen}
           onApply={applySavedSearch} onMessage={setSearchMessage}
-        /> : null}
+        /><aside className="axyroDesktopRail">{sidebarPromotion}</aside></div> : null}
         </div>
       )}
+        </div>
+        {!isSearchPage ? <aside className="axyroDesktopRail">{sidebarPromotion}</aside> : null}
+      </div>
       <SiteFooter
         currentPage={page}
         onNavigateToClubs={() => navigateToClubs("push")}
@@ -1451,6 +1493,7 @@ function App() {
   );
 
   function applySavedSearch(preferences: SearchPreferences) {
+    captureEvent("saved_search_applied");
     setDate(preferences.date);
     setEndDate(preferences.endDate);
     setSearchClubSlugs(FETCHABLE_CLUBS.filter(club => preferences.clubSlugs.includes(club.slug) && clubMatchesCourtType(club, preferences.courtType) && (!preferences.multisportOnly || club.acceptsMultisport === true)).map(club => club.slug));
@@ -1465,6 +1508,7 @@ function App() {
     writeUrl({ date: preferences.date, clubSlug: null, mode: "replace" });
     void requestLocationForDistances();
     void loadAvailability({
+      source: "saved_search",
       date: preferences.date,
       endDate: preferences.endDate,
       clubSlugs: preferences.clubSlugs,
@@ -1528,6 +1572,7 @@ function App() {
     void requestLocationForDistances();
     writeUrl({ date: nextSelectableDate, clubSlug: null, mode: "replace" });
     void loadAvailability({
+      source: "quick_search",
       customEndTime: nextEndTime,
       customStartTime: nextStartTime,
       date: nextSelectableDate,
@@ -1731,6 +1776,7 @@ function SiteFooter({
   onOpenCookieSettings: () => void;
 }) {
   const { t } = useTranslation();
+  const language = languageFromPathname(window.location.pathname);
 
   return (
     <footer className="siteFooter">
@@ -1775,7 +1821,7 @@ function SiteFooter({
         </div>
       </nav>
 
-      <EditorialLinks language={languageFromPathname(window.location.pathname)} />
+      <EditorialLinks language={language} />
 
       <div className="footerMeta">
         <a href="mailto:dmytrozhyrov@gmail.com">dmytrozhyrov@gmail.com</a>
@@ -1967,12 +2013,14 @@ function HomeDiscovery({
 }
 
 function AllClubsPage({
+  inlinePromotion,
   clubs,
   sort,
   onSortChange,
   onSelectClub,
   userCoordinates
 }: {
+  inlinePromotion: React.ReactNode;
   clubs: TrackedClub[];
   sort: FindCourtSort;
   onSortChange: (sort: FindCourtSort) => void;
@@ -2073,7 +2121,8 @@ function AllClubsPage({
       <section className={isCompactMode ? "trackedClubList trackedClubList-compact" : "trackedClubList"} aria-label="Tracked clubs">
         {visibleClubs.length > 0 ? (
           visibleClubs.map(({ club, priceFrom }, index) => (
-          <Card className={isCompactMode ? "trackedClubCard trackedClubCard-compact" : "trackedClubCard"} interactive key={club.slug}>
+          <React.Fragment key={club.slug}>
+          <Card className={isCompactMode ? "trackedClubCard trackedClubCard-compact" : "trackedClubCard"} interactive>
             <button className="trackedClubSelect" type="button" onClick={() => onSelectClub(club)}>
               <ClubImage club={club} loading={index < 3 ? "eager" : "lazy"} />
               <div className="trackedClubBody">
@@ -2108,16 +2157,21 @@ function AllClubsPage({
               <span>{club.address}</span>
             </a>
           </Card>
+          {index === Math.floor((visibleClubs.length - 1) / 2) ? inlinePromotion : null}
+          </React.Fragment>
           ))
         ) : (
-          <EmptyState title={t("allClubs.emptyTitle")}>{t("allClubs.emptyBody")}</EmptyState>
+          <>
+            <EmptyState title={t("allClubs.emptyTitle")}>{t("allClubs.emptyBody")}</EmptyState>
+            {inlinePromotion}
+          </>
         )}
       </section>
     </section>
   );
 }
 
-function AboutPage({ onBrowseClubs }: { onBrowseClubs: () => void }) {
+function AboutPage({ onBrowseClubs, inlinePromotion }: { onBrowseClubs: () => void; inlinePromotion: React.ReactNode }) {
   const { t } = useTranslation();
 
   return (
@@ -2148,6 +2202,7 @@ function AboutPage({ onBrowseClubs }: { onBrowseClubs: () => void }) {
         </Card>
       </div>
 
+      {inlinePromotion}
       <DataMethodology language={i18n.language as LanguageCode} />
       <FaqAccordion />
     </section>
@@ -2177,7 +2232,7 @@ function FaqAccordion() {
   );
 }
 
-function PrivacyPage() {
+function PrivacyPage({ inlinePromotion }: { inlinePromotion: React.ReactNode }) {
   const { t } = useTranslation();
 
   return (
@@ -2202,6 +2257,7 @@ function PrivacyPage() {
         </p>
         <p>{t("legal.privacySection2Body2")}</p>
       </LegalSection>
+      {inlinePromotion}
       <LegalSection title={t("legal.privacySection3Title")}>
         <p>{t("legal.privacySection3Body")}</p>
       </LegalSection>
@@ -2212,7 +2268,7 @@ function PrivacyPage() {
   );
 }
 
-function TermsPage() {
+function TermsPage({ inlinePromotion }: { inlinePromotion: React.ReactNode }) {
   const { t } = useTranslation();
 
   return (
@@ -2228,6 +2284,7 @@ function TermsPage() {
       <LegalSection title={t("legal.termsSection2Title")}>
         <p>{t("legal.termsSection2Body")}</p>
       </LegalSection>
+      {inlinePromotion}
       <LegalSection title={t("legal.termsSection3Title")}>
         <p>{t("legal.termsSection3Body")}</p>
       </LegalSection>
@@ -2238,7 +2295,7 @@ function TermsPage() {
   );
 }
 
-function CookiePolicyPage() {
+function CookiePolicyPage({ inlinePromotion }: { inlinePromotion: React.ReactNode }) {
   const { t } = useTranslation();
 
   return (
@@ -2254,6 +2311,7 @@ function CookiePolicyPage() {
       <LegalSection title={t("legal.cookiesSection2Title")}>
         <p>{t("legal.cookiesSection2Body")}</p>
       </LegalSection>
+      {inlinePromotion}
       <LegalSection title={t("legal.cookiesSection3Title")}>
         <p>{t("legal.cookiesSection3Body")}</p>
       </LegalSection>
@@ -2894,7 +2952,8 @@ function DateCalendarPicker({
 
   return (
     <div className="datePicker" ref={pickerRef} onBlur={event => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
+      // Tapping a button can blur the focused day without moving focus to the tapped button.
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
     }} onKeyDown={event => {
       if (event.key === "Escape" && isOpen) {
         event.stopPropagation();
@@ -3097,7 +3156,7 @@ function ClubDetail({
               <FreshnessBadge availability={availability} />
               <span className="detailInfoRow priceInfoRow">
                 <WalletCards size={16} />
-                <span>{renderPriceInfo(formatPriceInfoText(club.priceInfo))}</span>
+                <span>{renderPriceInfo(localizedClubPrice(club, i18n.language as LanguageCode))}</span>
               </span>
             </div>
           </div>
@@ -3212,7 +3271,7 @@ function ClubDetail({
           <EmptyState title={t("club.noSlotsTitle")}>{t("club.noSlotsBody")}</EmptyState>
         )}
       </Card>
-      {i18n.language === "cz" ? <ClubEditorial slug={club.slug} /> : <ClubPriceEvidence slug={club.slug} language={i18n.language as LanguageCode} />}
+      {i18n.language === "cz" ? <ClubEditorial slug={club.slug} /> : <ClubBookingNotes slug={club.slug} language={i18n.language as LanguageCode} />}
     </>
   );
 }
@@ -3430,24 +3489,9 @@ function formatCourtNames(courts: string[]): string[] {
   return courts.map((court) => localizeCourtName(court, i18n.t("club.providerCourtPrefix")));
 }
 
-function formatPriceInfoText(priceInfo: string): string {
-  const language = i18n.language as LanguageCode;
-  const replacements: Array<[RegExp, string]> = [
-    [/1 h:/g, language === "ua" ? "1 год:" : "1 h:"],
-    [/Po-Pá/g, language === "en" ? "Mon-Fri" : language === "ua" ? "Пн-Пт" : "Po-Pá"],
-    [/víkend/g, language === "en" ? "weekend" : language === "ua" ? "вихідні" : "víkend"],
-    [/léto/g, language === "en" ? "summer" : language === "ua" ? "літо" : "léto"],
-    [/zima/g, language === "en" ? "winter" : language === "ua" ? "зима" : "zima"],
-    [/from/g, language === "en" ? "from" : language === "ua" ? "від" : "od"],
-    [/price not published/g, language === "en" ? "price not published" : language === "ua" ? "ціна не опублікована" : "cena nezveřejněna"]
-  ];
-
-  return replacements.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), priceInfo);
-}
-
 function renderPriceInfo(priceInfo: string) {
-  const pricePattern = /(\d+(?:-\d+)?\s*Kč)/g;
-  const exactPricePattern = /^\d+(?:-\d+)?\s*Kč$/;
+  const pricePattern = /(\d+(?:[-–]\d+)?\s*(?:Kč|CZK))/g;
+  const exactPricePattern = /^\d+(?:[-–]\d+)?\s*(?:Kč|CZK)$/;
   return priceInfo.split(pricePattern).map((part, index) =>
     exactPricePattern.test(part) ? (
       <strong className="priceValue" key={`${part}-${index}`}>
@@ -3610,7 +3654,7 @@ function buildSeoMeta({
 }): SeoMeta {
   const locale = localeByLanguage[language];
   const canonicalUrl = selectedEditorial ? absoluteSiteUrl(selectedEditorial.path) : canonicalUrlFor(page, selectedClub, language, selectedArticle);
-  const alternateUrls = Object.fromEntries(
+  const alternateUrls = selectedEditorial?.czechOnly ? { cz: canonicalUrl } : Object.fromEntries(
     LANGUAGE_OPTIONS.map(({ code }) => [code, selectedEditorial ? absoluteSiteUrl(editorialPath(selectedEditorial.basePath, code)) : canonicalUrlFor(page, selectedClub, code, selectedArticle)])
   ) as Record<LanguageCode, string>;
   const imageUrl = selectedEditorial ? (editorialImage(selectedEditorial).src.endsWith(".svg") ? SOCIAL_IMAGE_URL : absoluteSiteUrl(editorialImage(selectedEditorial).src)) : selectedClub
@@ -3688,21 +3732,11 @@ function seoTitle(page: Page, selectedClub: Club | null, language: LanguageCode,
 
   if (language === "cz") return "Volné padelové kurty Praha na jednom místě | HLEDEJKURTY";
   if (language === "ua") return "Вільні падел-корти Праги в одному місці | HLEDEJKURTY";
-  return "Free padel courts in Prague in one place | HLEDEJKURTY";
+  return "Available padel courts in Prague | HLEDEJKURTY";
 }
 
 function seoDescription(page: Page, selectedClub: Club | null, language: LanguageCode, selectedArticle: NewsArticle | null): string {
-  if (selectedClub) {
-    const minPrice = lowestPrice(selectedClub.priceInfo);
-    const price = Number.isFinite(minPrice) ? formatCzkPerHour(minPrice) : "—";
-    if (language === "cz") {
-      return `${selectedClub.name}: ${czechCourtCount(selectedClub.courtCount)}, ${selectedClub.address}. Zkontrolujte volné časy, cenu od ${price} a rezervujte přes oficiální systém.`;
-    }
-    if (language === "ua") {
-      return `${selectedClub.name}: ${selectedClub.courtCount} падел-корти, ${selectedClub.address}. Перевірте вільні часи, ціну від ${price} і бронюйте в офіційній системі.`;
-    }
-    return `${selectedClub.name}: ${selectedClub.courtCount} padel courts, ${selectedClub.address}. Check available times, prices from ${price}, and book through the official system.`;
-  }
+  if (selectedClub) return clubSearchDescription(selectedClub, language);
 
   if (page === "allClubs") {
     if (language === "cz") {
@@ -3824,7 +3858,7 @@ function buildStructuredData({
     if (selectedEditorial.kind === "article") {
       Object.assign(graph[2], {
         "@type": "BlogPosting", headline: selectedEditorial.title,
-        datePublished: EDITORIAL_DATE, dateModified: EDITORIAL_MODIFIED_DATE,
+        datePublished: selectedEditorial.publishedAt ?? EDITORIAL_DATE, dateModified: selectedEditorial.publishedAt ?? EDITORIAL_MODIFIED_DATE,
         author: { "@type": "Organization", name: "Redakce HLEDEJKURTY", url: `${SITE_ORIGIN}/about/` },
         publisher: { "@id": `${SITE_ORIGIN}/#organization` }, mainEntityOfPage: canonicalUrl
       });
@@ -3924,15 +3958,16 @@ function setCanonicalUrl(url: string) {
   element.href = url;
 }
 
-function setAlternateUrls(urls: Record<LanguageCode, string>) {
+function setAlternateUrls(urls: Partial<Record<LanguageCode, string>>) {
   document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((element) => element.remove());
-  const values: Array<[string, string]> = [
+  const values: Array<[string, string | undefined]> = [
     ["cs", urls.cz],
     ["en", urls.en],
     ["uk", urls.ua],
     ["x-default", urls.cz]
   ];
   for (const [hreflang, href] of values) {
+    if (!href) continue;
     const element = document.createElement("link");
     element.rel = "alternate";
     element.hreflang = hreflang;
