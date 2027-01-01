@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - .github/workflows/publish-blog.yml
+      - apps/web/scripts/publish-blog.mjs
   schedule:
     - cron: "23 7 * * *"
       timezone: Europe/Prague
@@ -52,6 +53,7 @@ jobs:
         run: node --import tsx apps/web/scripts/publish-blog.mjs
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          BLOG_OPENAI_MODEL: ${{ vars.BLOG_OPENAI_MODEL }}
           BLOG_PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
           BLOG_EARLIEST_DATE: ${{ inputs.earliest_date }}
           BLOG_RESCHEDULE_SLUG: ${{ inputs.reschedule_slug }}

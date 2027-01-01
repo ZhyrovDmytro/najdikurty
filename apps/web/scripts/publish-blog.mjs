@@ -7,7 +7,7 @@ const stateFile = new URL("./blog-queue.json", import.meta.url);
 const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
 const saveJson = (file, value) => writeFile(file, JSON.stringify(value, null, 2) + "\n");
 const sources = [
-  { label: "FIP", url: "https://www.padelfip.com/news/", path: /^\/\d{4}\/\d{2}\/[^/]+\/?$/ },
+  { label: "FIP", url: "https://www.padelfip.com/news/", fallback: "https://www.padelfip.com/", path: /^\/\d{4}\/\d{2}\/[^/]+\/?$/ },
   { label: "Padel Alto", url: "https://padelalto.com/latest-news", path: /^\/\d{4}\/\d{2}\/\d{2}\/[^/]+\/?$/ },
   { label: "Padeli", url: "https://padeli.com/blog/", path: /^\/(?:blog\/)?[a-z0-9]+(?:-[a-z0-9]+)+(?:\/)?$/ },
   { label: "PadelRadar", url: "https://padelradar.io/en/blog", fallback: "https://padelvision.padelradar.io/en/blog", path: /^\/en\/blog\/[^/]+\/?$/ }
@@ -100,12 +100,13 @@ const draftSchema = object({
 
 async function generate(instructions, data, schema) {
   if (!process.env.OPENAI_API_KEY) throw new Error("OPENAI_API_KEY is missing");
+  const model = process.env.BLOG_OPENAI_MODEL || "gpt-6.1-terra";
   const response = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
     signal: AbortSignal.timeout(180000),
     body: JSON.stringify({
-      model: "gpt-5-mini",
+      model,
       instructions,
       input: JSON.stringify(data),
       store: false,
@@ -113,7 +114,11 @@ async function generate(instructions, data, schema) {
       text: { format: { type: "json_schema", name: "blog_result", strict: true, schema } }
     })
   });
-  if (!response.ok) throw new Error(`OpenAI API returned HTTP ${response.status}`);
+  if (!response.ok) {
+    const code = (await response.json().catch(() => null))?.error?.code;
+    const detail = typeof code === "string" && /^[a-z0-9_]{1,60}$/i.test(code) ? ` (${code})` : "";
+    throw new Error(`OpenAI API returned HTTP ${response.status}${detail}`);
+  }
   const result = await response.json();
   const content = result.output?.flatMap(item => item.content ?? []).find(item => item.type === "output_text");
   if (result.status !== "completed" || !content) throw new Error("No complete structured output");
