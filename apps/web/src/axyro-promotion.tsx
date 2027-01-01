@@ -35,10 +35,12 @@ const images = {
 const publicBase = import.meta.env?.BASE_URL ??
   (process.env.GITHUB_PAGES === "true" && process.env.GITHUB_PAGES_CUSTOM_DOMAIN !== "true" ? "/najdikurty/" : "/");
 
-export function AxyroPromotion({ language, variant, onActivate }: {
+export type AxyroPlacement = "below_topbar" | "sidebar" | "inline" | "article_end";
+
+export function AxyroPromotion({ language, variant, placement }: {
   language: LanguageCode;
   variant: keyof typeof images;
-  onActivate?: () => void;
+  placement: AxyroPlacement;
 }) {
   const copy = campaignCopy[language];
   const photo = images[variant];
@@ -49,10 +51,8 @@ export function AxyroPromotion({ language, variant, onActivate }: {
       href="https://axyro.app/"
       target="_blank"
       rel="noopener"
-      onClick={onActivate}
-      onAuxClick={(event) => {
-        if (event.button === 1) onActivate?.();
-      }}
+      data-axyro-placement={placement}
+      data-axyro-language={language}
     >
       <span className="axyroPromotionCopy">
         <span className="axyroPromotionBrand">

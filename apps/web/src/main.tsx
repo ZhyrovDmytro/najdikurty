@@ -1120,16 +1120,14 @@ function App() {
   );
 
   const isSearchPage = page === "clubs" && !selectedClub && !selectedEditorial;
-  const trackAxyroClick = (placement: "below_topbar" | "sidebar" | "inline" | "article_end") =>
-    captureEvent("axyro_banner_clicked", { placement, page, language });
-  const sidebarPromotion = <AxyroPromotion language={language} variant="side" onActivate={() => trackAxyroClick("sidebar")} />;
+  const sidebarPromotion = <AxyroPromotion language={language} variant="side" placement="sidebar" />;
   const inlinePromotion = <div className="axyroInline">
-    <AxyroPromotion language={language} variant="side" onActivate={() => trackAxyroClick("inline")} />
+    <AxyroPromotion language={language} variant="side" placement="inline" />
   </div>;
-  const articlePromotion = <AxyroPromotion language={language} variant="article" onActivate={() => trackAxyroClick("article_end")} />;
+  const articlePromotion = <AxyroPromotion language={language} variant="article" placement="article_end" />;
 
   return (
-    <main className="appShell">
+    <main className="appShell" data-analytics-page={page}>
       <nav className={page !== "clubs" || selectedClub ? "topbar topbar-withBreadcrumbs" : "topbar"} aria-label={t("nav.pageNavigation")}>
           <a className="brandMark" href={clubsHref(language)} onClick={(event) => handleInternalNavigation(event, () => navigateToClubs("push"))}>
           <LogoImage />
@@ -1196,7 +1194,7 @@ function App() {
           />
         </div>
       </nav>
-      <AxyroPromotion language={language} variant="topbar" onActivate={() => trackAxyroClick("below_topbar")} />
+      <AxyroPromotion language={language} variant="topbar" placement="below_topbar" />
       {page !== "clubs" || selectedClub ? (
         <nav className="breadcrumbBar" aria-label={t("nav.pageNavigation")}>
           <Breadcrumbs
@@ -4236,6 +4234,23 @@ function pragueOffsetMinutes(date: Date): number {
   const minutes = Number(match[2] ?? 0);
   return hours * 60 + Math.sign(hours) * minutes;
 }
+
+// Prerendered and React banners share one listener and the same consent check.
+function trackAxyroActivation(event: MouseEvent) {
+  if ((event.type === "click" ? event.button !== 0 : event.button !== 1) ||
+      !(event.target instanceof Element)) return;
+  const banner = event.target.closest<HTMLAnchorElement>("a[data-axyro-placement]");
+  if (!banner) return;
+  captureEvent("axyro_banner_clicked", {
+    placement: banner.dataset.axyroPlacement,
+    page: banner.closest<HTMLElement>("[data-analytics-page]")?.dataset.analyticsPage,
+    language: banner.dataset.axyroLanguage,
+    destination_url: banner.href
+  });
+}
+
+document.addEventListener("click", trackAxyroActivation, true);
+document.addEventListener("auxclick", trackAxyroActivation, true);
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode><App /></React.StrictMode>
