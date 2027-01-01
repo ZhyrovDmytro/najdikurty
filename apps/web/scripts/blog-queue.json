@@ -1,5 +1,27 @@
 {
-  "seen": {},
+  "seen": {
+    "Padel Alto": [
+      "https://padelalto.com/2025/12/06/golden-point-or-advantage-in-padel-how-it-works",
+      "https://padelalto.com/2025/12/06/the-padel-world-cup-will-be-played-in-2026",
+      "https://padelalto.com/2025/12/06/list-pairs-with-the-most-titles-on-the-world-padel-tour",
+      "https://padelalto.com/2025/12/06/scandal-in-the-world-championship-final-a-look-back-at-the-last-17-tournaments",
+      "https://padelalto.com/2025/12/06/dramatic-world-cup-final-decided-in-a-tiebreak"
+    ],
+    "Padeli": [
+      "https://padeli.com/best-padel-courts-lincolnshire-2026",
+      "https://padeli.com/best-padel-courts-depok-2026",
+      "https://padeli.com/best-padel-courts-west-sussex-2026",
+      "https://padeli.com/best-padel-courts-county-durham-2026",
+      "https://padeli.com/best-padel-courts-texas-2026",
+      "https://padeli.com/best-padel-courts-new-york-2026",
+      "https://padeli.com/best-padel-courts-northern-ireland-2026",
+      "https://padeli.com/best-padel-courts-miami-2026"
+    ],
+    "PadelRadar": [
+      "https://padelradar.io/en/blog/head-speed-test",
+      "https://padelradar.io/en/blog/black-crown-piton"
+    ]
+  },
   "topics": [],
   "queue": []
 }
