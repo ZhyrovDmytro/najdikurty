@@ -7,6 +7,8 @@ on:
     paths:
       - .github/workflows/publish-blog.yml
       - apps/web/scripts/publish-blog.mjs
+      - docs/editorial/SKILL.md
+      - .agents/skills/hledejkurty-seo/SKILL.md
   schedule:
     - cron: "23 7 * * *"
       timezone: Europe/Prague
@@ -54,7 +56,7 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           BLOG_OPENAI_MODEL: ${{ vars.BLOG_OPENAI_MODEL }}
-          BLOG_PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
+          BLOG_PREVIEW: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.preview) }}
           BLOG_EARLIEST_DATE: ${{ inputs.earliest_date }}
           BLOG_RESCHEDULE_SLUG: ${{ inputs.reschedule_slug }}
 
@@ -70,7 +72,7 @@ jobs:
           VITE_POSTHOG_KEY: ${{ vars.VITE_POSTHOG_KEY }}
 
       - name: Save editorial queue and articles
-        if: github.event_name != 'workflow_dispatch' || !inputs.preview
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.preview)
         run: |
           git add apps/web/scripts/blog-queue.json apps/web/src/editorial-content.json apps/web/src/editorial-automated-sources.json apps/web/src/editorial-en.json apps/web/src/editorial-ua.json
           if git diff --cached --quiet; then
