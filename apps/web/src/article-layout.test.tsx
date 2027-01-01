@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { EDITORIAL_PAGES, EditorialPage, EditorialArticleCards } from "./editorial";
-import { NEWS_ARTICLES, NewsArticlePage, NewsIndexPage } from "./news";
+import editorialContent from "./editorial-content.json";
+import { NEWS_ARTICLES, NewsArticlePage, NewsIndexPage, newsArticle } from "./news";
 
 describe("shared article design", () => {
   it("gives every article a labelled outline with working section anchors", () => {
     const articles = [
       ...EDITORIAL_PAGES.map(page => renderToStaticMarkup(<EditorialPage page={page} />)),
-      ...(["cz", "en", "ua"] as const).map(language => renderToStaticMarkup(<NewsArticlePage article={NEWS_ARTICLES[0]} language={language} onOpenClub={() => undefined} />))
+      ...NEWS_ARTICLES.flatMap(article => (["cz", "en", "ua"] as const).map(language =>
+        renderToStaticMarkup(<NewsArticlePage article={article} language={language} onOpenClub={() => undefined} />)))
     ];
     for (const html of articles) {
       expect(html).toContain('aria-labelledby="article-title"');
@@ -18,7 +20,7 @@ describe("shared article design", () => {
     }
   });
   it("renders every guide and article with the original article layout", () => {
-    const opening = renderToStaticMarkup(<NewsArticlePage article={NEWS_ARTICLES[0]} language="en" onOpenClub={() => undefined} />);
+    const opening = renderToStaticMarkup(<NewsArticlePage article={newsArticle("the-court-opening")!} language="en" onOpenClub={() => undefined} />);
     expect(opening).toContain("articles/singles-court-1200.webp");
     expect(opening).toContain("AI-generated illustrative photograph");
     for (const page of EDITORIAL_PAGES) {
@@ -34,10 +36,10 @@ describe("shared article design", () => {
   });
   it("uses the original image-card styles for lists and home previews in every language", () => {
     for (const language of ["cz", "en", "ua"] as const) {
-      const editorialCount = language === "cz" ? 21 : 11;
+      const editorialCount = editorialContent.filter(page => page.kind === "article" && (language === "cz" || !page.czechOnly)).length;
       const index = renderToStaticMarkup(<NewsIndexPage language={language} onOpenPost={() => undefined} />);
       expect(index.match(/class="newsList"/g)).toHaveLength(1);
-      expect(index.match(/class="newsCard"/g)).toHaveLength(editorialCount + 1);
+      expect(index.match(/class="newsCard"/g)).toHaveLength(editorialCount + NEWS_ARTICLES.length);
       const list = renderToStaticMarkup(<EditorialArticleCards language={language} />);
       expect(list.match(/class="newsCard"/g)).toHaveLength(editorialCount);
       expect(list.match(/<img /g)).toHaveLength(editorialCount);

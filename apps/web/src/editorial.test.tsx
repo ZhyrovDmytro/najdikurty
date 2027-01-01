@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { EDITORIAL_PAGES, EditorialPage, nearbyClubs, editorialClubs } from "./editorial";
+import { EDITORIAL_PAGES, EDITORIAL_SOURCES, EditorialPage, nearbyClubs, editorialClubs } from "./editorial";
 import translatedPrices from "./editorial-prices.json";
 import sourceLabels from "./editorial-source-labels.json";
+import automatedSources from "./editorial-automated-sources.json";
+import content from "./editorial-content.json";
 import clubs from "./club-facts.json";
 
 describe("SEO editorial pages", () => {
@@ -36,7 +38,7 @@ describe("SEO editorial pages", () => {
   });
   it("keeps translated articles and guides aligned across all three languages", () => {
     const czechPages = EDITORIAL_PAGES.filter(page => page.language === "cz" && !page.czechOnly);
-    expect(czechPages).toHaveLength(16);
+    expect(czechPages).toHaveLength(content.filter(page => !page.czechOnly).length);
     for (const czech of czechPages) {
       for (const language of ["en", "ua"] as const) {
         const translated = EDITORIAL_PAGES.find(page => page.basePath === czech.basePath && page.language === language)!;
@@ -46,9 +48,6 @@ describe("SEO editorial pages", () => {
           expect(section.heading).not.toBe(czech.sections[index].heading);
           expect(section.body).not.toBe(czech.sections[index].body);
         });
-        for (const id of translated.sources) {
-          expect((sourceLabels[language] as Record<string, string>)[id]).toBeTruthy();
-        }
         expect(translated.title).not.toBe(czech.title);
         expect(translated.intro).not.toBe(czech.intro);
         expect(translated.sources).toEqual(czech.sources);

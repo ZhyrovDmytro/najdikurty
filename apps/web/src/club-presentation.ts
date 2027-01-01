@@ -7,14 +7,35 @@ export function localizedClubPrice(club: { slug: string; priceInfo: string }, la
   return (translatedPrices[language] as Record<string, string>)[club.slug] ?? club.priceInfo;
 }
 
-export function clubSearchDescription(club: { name: string; address: string; courtCount: number }, language: LanguageCode): string {
+type ClubSearchFacts = {
+  name: string;
+  locality: string;
+  courtCount: number;
+  courtTypes: readonly string[];
+  availabilityEnabled?: boolean;
+};
+
+export function clubSearchTitle(club: ClubSearchFacts, language: LanguageCode): string {
+  const subject = { cz: "padelové kurty", en: "padel courts", ua: "падел-корти" }[language];
+  return `${club.name} – ${subject} (${club.locality}) | HLEDEJKURTY`;
+}
+
+export function clubSearchDescription(club: ClubSearchFacts, language: LanguageCode): string {
+  const indoor = club.courtTypes.includes("indoor");
+  const outdoor = club.courtTypes.includes("outdoor");
   if (language === "cz") {
-    return `${club.name}: ${czechCourtCount(club.courtCount)}, ${club.address}. Zkontrolujte volné termíny a přejděte do oficiální rezervace.`;
+    const types = indoor && outdoor ? "Hala i venkovní kurty." : indoor ? "Krytý areál." : "Venkovní areál.";
+    const details = club.availabilityEnabled === false ? "Ceny a oficiální rezervace." : "Ceny, volné termíny a oficiální rezervace.";
+    return `${club.name}, ${club.locality}. ${czechCourtCount(club.courtCount)}. ${types} ${details}`;
   }
   if (language === "ua") {
-    return `${club.name}, ${club.address}. Кількість падел-кортів: ${club.courtCount}. Перевірте вільні години й перейдіть до офіційного бронювання.`;
+    const types = indoor && outdoor ? "Криті й відкриті корти." : indoor ? "Критий зал." : "Відкриті корти.";
+    const details = club.availabilityEnabled === false ? "Ціни й офіційне бронювання." : "Ціни, вільний час і офіційне бронювання.";
+    return `${club.name}, ${club.locality}. Кортів для паделу: ${club.courtCount}. ${types} ${details}`;
   }
-  return `${club.name}: ${club.courtCount} padel ${club.courtCount === 1 ? "court" : "courts"} at ${club.address}. Check available times and open the club’s booking system.`;
+  const type = indoor && outdoor ? "indoor and outdoor" : indoor ? "indoor" : "outdoor";
+  const details = club.availabilityEnabled === false ? "See prices and book with the club." : "Check available times, prices and official booking.";
+  return `${club.name} in ${club.locality}: ${club.courtCount} ${type} padel ${club.courtCount === 1 ? "court" : "courts"}. ${details}`;
 }
 
 export function czechCourtCount(count: number): string {

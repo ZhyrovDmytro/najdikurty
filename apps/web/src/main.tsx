@@ -57,13 +57,13 @@ import {
   fetchDatabaseSearchWithRetry
 } from "./database-search";
 import {
-  ANALYTICS_CONSENT_STORAGE_KEY,
   readAnalyticsConsent,
   type AnalyticsConsent
 } from "./analytics-consent";
 import { browserCoordinates, distanceInKilometers, type Coordinates } from "./distance";
 import { Alert, Badge, Button, Card, EmptyState, Field, Input, Select, Skeleton } from "./ui";
 import { AvailabilityTimeline } from "./availability-timeline";
+import { ALL_CLUBS_SORT_STORAGE_KEY, CookiePolicyPage, FIND_COURT_SORT_STORAGE_KEY, PrivacyPage, TermsPage } from "./legal-pages";
 import i18n, { LANGUAGE_OPTIONS, LANGUAGE_STORAGE_KEY, languageFromPathname, type LanguageCode } from "./i18n";
 import { hasManualRefreshCompleted, type ManualRefreshStatusResponse } from "./manual-refresh";
 import {
@@ -76,6 +76,7 @@ import {
 import { approximateCountdown, nextApproximateCheck } from "./refresh-schedule";
 import { shareSlotsAsImage, type ShareableSlot } from "./slot-share";
 import {
+  ClubArticleLinks,
   LatestNewsCards,
   NewsArticlePage,
   NewsIndexPage,
@@ -86,7 +87,7 @@ import {
   type NewsArticle
 } from "./news";
 import { ClubEditorial, ClubBookingNotes, DataMethodology, EditorialPage, EditorialLinks, editorialClubs, EDITORIAL_PAGES, EDITORIAL_DATE, EDITORIAL_MODIFIED_DATE, editorialImage, editorialPath, type Editorial } from "./editorial";
-import { clubSearchDescription, czechCourtCount, formatOpeningHours, localizedClubPrice, matchesDirectoryFilters, courtTypeForSelectedClubs } from "./club-presentation";
+import { clubSearchDescription, clubSearchTitle, czechCourtCount, formatOpeningHours, localizedClubPrice, matchesDirectoryFilters, courtTypeForSelectedClubs } from "./club-presentation";
 import { lowestPrice } from "./pricing";
 import clubFactsData from "./club-facts.json";
 import { AdvancedSearch } from "./advanced-search";
@@ -117,8 +118,6 @@ const initialMultisportSearch = initialPage === "clubs" && !initialRoute.clubSlu
 type CourtType = "indoor" | "outdoor";
 type CourtTypeFilter = CourtType | "all";
 type FindCourtSort = "name" | "priceAsc" | "priceDesc" | "multisport" | "indoor" | "outdoor";
-const FIND_COURT_SORT_STORAGE_KEY = "mamekurt-results-sort";
-const ALL_CLUBS_SORT_STORAGE_KEY = "mamekurt-all-clubs-sort";
 const FIND_COURT_SORT_VALUES: readonly FindCourtSort[] = [
   "name",
   "priceAsc",
@@ -150,7 +149,6 @@ const localeByLanguage: Record<LanguageCode, string> = {
   ua: "uk"
 };
 const SITE_ORIGIN = "https://hledejkurty.cz";
-const SERVICE_OPERATOR_NAME = "Dmytro Zhyrov";
 const SOCIAL_IMAGE_URL = `${SITE_ORIGIN}/social-card.png`;
 const DEFAULT_META_DESCRIPTION =
   "Find available padel courts in Prague. Compare times, prices, indoor and outdoor courts, and MultiSport, then book directly with the club.";
@@ -204,6 +202,7 @@ const bookingUrls: Record<string, Club["bookingUrl"]> = {
   "the-court": () => "https://thecourt.isportsystem.cz/",
   "ltc-modrany-2005": () => "https://tenismodrany.isportsystem.cz/?op=tab-id-8",
   "padel-neride": () => "https://padelneride.cz/rezervace/",
+  "padelmanie": () => "https://booking.reservanto.cz/Modal/?id=24706&seg=1029&sId=113217&sIds=113217",
   "padel-dzus": (date: string) => bookaballUrl(date),
   "padel-powers-smichov": () => padelosCompanyUrl(),
   "one-padel": () => "https://onepadel.cz/book",
@@ -240,6 +239,7 @@ const CLUB_IMAGE_DIMENSIONS: Record<string, { height: number; width: number }> =
   "padel-club-spoje": { height: 833, width: 1360 },
   "padel-dzus": { height: 640, width: 480 },
   "padel-neride": { height: 500, width: 500 },
+  padelmanie: { height: 680, width: 768 },
   "padel-powers-smichov": { height: 259, width: 389 },
   "padel-prosek": { height: 600, width: 640 },
   "padel-radotin": { height: 300, width: 168 },
@@ -1218,15 +1218,15 @@ function App() {
       ) : page === "about" ? (
         <AboutPage inlinePromotion={inlinePromotion} onBrowseClubs={() => navigateToClubs("push")} />
       ) : page === "news" && selectedArticle ? (
-        <NewsArticlePage article={selectedArticle} language={language} inlinePromotion={inlinePromotion} endPromotion={articlePromotion} onOpenClub={() => updateSelectedClub("the-court")} />
+        <NewsArticlePage article={selectedArticle} language={language} inlinePromotion={inlinePromotion} endPromotion={articlePromotion} onOpenClub={() => updateSelectedClub(selectedArticle.clubSlug)} />
       ) : page === "news" ? (
         <NewsIndexPage inlinePromotion={inlinePromotion} language={language} onOpenPost={(slug) => navigateToNews(slug, "push")} />
       ) : page === "privacy" ? (
-        <PrivacyPage inlinePromotion={inlinePromotion} />
+        <PrivacyPage language={language} inlinePromotion={inlinePromotion} />
       ) : page === "terms" ? (
-        <TermsPage inlinePromotion={inlinePromotion} />
+        <TermsPage language={language} inlinePromotion={inlinePromotion} />
       ) : page === "cookies" ? (
-        <CookiePolicyPage inlinePromotion={inlinePromotion} />
+        <CookiePolicyPage language={language} inlinePromotion={inlinePromotion} />
       ) : page === "allClubs" ? (
         <AllClubsPage
           inlinePromotion={inlinePromotion}
@@ -2300,136 +2300,6 @@ function FaqAccordion() {
   );
 }
 
-function PrivacyPage({ inlinePromotion }: { inlinePromotion: React.ReactNode }) {
-  const { t } = useTranslation();
-
-  return (
-    <LegalPage
-      badgeIcon={<ShieldCheck size={16} />}
-      badgeText={t("legal.badgeLegal")}
-      title={t("legal.privacyTitle")}
-      intro={t("legal.privacyIntro")}
-    >
-      <LegalSection title={t("legal.privacySection1Title")}>
-        <p>
-          <strong>{SERVICE_OPERATOR_NAME}</strong>
-          <br />
-          {t("legal.contact")} <a href="mailto:dmytrozhyrov@gmail.com">dmytrozhyrov@gmail.com</a>.
-        </p>
-      </LegalSection>
-      <LegalSection title={t("legal.privacySection2Title")}>
-        <p>
-          {t("legal.privacySection2Body1")} <code>mamekurt-theme</code> / <code>{LANGUAGE_STORAGE_KEY}</code> /{" "}
-          <code>mamekurt-results-view</code> / <code>{FIND_COURT_SORT_STORAGE_KEY}</code> /{" "}
-          <code>{ALL_CLUBS_SORT_STORAGE_KEY}</code> / <code>{ANALYTICS_CONSENT_STORAGE_KEY}</code>.
-        </p>
-        <p>{t("legal.privacySection2Body2")}</p>
-      </LegalSection>
-      {inlinePromotion}
-      <LegalSection title={t("legal.privacySection3Title")}>
-        <p>{t("legal.privacySection3Body")}</p>
-      </LegalSection>
-      <LegalSection title={t("legal.privacySection4Title")}>
-        <p>{t("legal.privacySection4Body")}</p>
-      </LegalSection>
-    </LegalPage>
-  );
-}
-
-function TermsPage({ inlinePromotion }: { inlinePromotion: React.ReactNode }) {
-  const { t } = useTranslation();
-
-  return (
-    <LegalPage
-      badgeIcon={<Scale size={16} />}
-      badgeText={t("legal.badgeTerms")}
-      title={t("legal.termsTitle")}
-      intro={t("legal.termsIntro")}
-    >
-      <LegalSection title={t("legal.termsSection1Title")}>
-        <p>{t("legal.termsSection1Body")}</p>
-      </LegalSection>
-      <LegalSection title={t("legal.termsSection2Title")}>
-        <p>{t("legal.termsSection2Body")}</p>
-      </LegalSection>
-      {inlinePromotion}
-      <LegalSection title={t("legal.termsSection3Title")}>
-        <p>{t("legal.termsSection3Body")}</p>
-      </LegalSection>
-      <LegalSection title={t("legal.termsSection4Title")}>
-        <p>{t("legal.termsSection4Body")}</p>
-      </LegalSection>
-    </LegalPage>
-  );
-}
-
-function CookiePolicyPage({ inlinePromotion }: { inlinePromotion: React.ReactNode }) {
-  const { t } = useTranslation();
-
-  return (
-    <LegalPage
-      badgeIcon={<Cookie size={16} />}
-      badgeText={t("legal.badgeCookies")}
-      title={t("legal.cookiesTitle")}
-      intro={t("legal.cookiesIntro")}
-    >
-      <LegalSection title={t("legal.cookiesSection1Title")}>
-        <p>{t("legal.cookiesSection1Body")}</p>
-      </LegalSection>
-      <LegalSection title={t("legal.cookiesSection2Title")}>
-        <p>{t("legal.cookiesSection2Body")}</p>
-      </LegalSection>
-      {inlinePromotion}
-      <LegalSection title={t("legal.cookiesSection3Title")}>
-        <p>{t("legal.cookiesSection3Body")}</p>
-      </LegalSection>
-      <LegalSection title={t("legal.cookiesSection4Title")}>
-        <p>{t("legal.cookiesSection4Body")}</p>
-      </LegalSection>
-    </LegalPage>
-  );
-}
-
-function LegalPage({
-  badgeIcon,
-  badgeText,
-  title,
-  intro,
-  children
-}: {
-  badgeIcon: React.ReactNode;
-  badgeText: string;
-  title: string;
-  intro: string;
-  children: React.ReactNode;
-}) {
-  const { t } = useTranslation();
-
-  return (
-    <section className="legalPage" aria-labelledby="legal-title">
-      <div className="legalHero">
-        <Badge tone="blue" className="legalBadge">
-          {badgeIcon}
-          {badgeText}
-        </Badge>
-        <h1 id="legal-title">{title}</h1>
-        <p>{intro}</p>
-        <span>{t("legal.lastUpdated")}</span>
-      </div>
-      <Card className="legalContent">{children}</Card>
-    </section>
-  );
-}
-
-function LegalSection({ children, title }: { children: React.ReactNode; title: string }) {
-  return (
-    <section className="legalSection">
-      <h2>{title}</h2>
-      {children}
-    </section>
-  );
-}
-
 function ClubImage({ club, loading }: { club: Club; loading: "eager" | "lazy" }) {
   return (
     <picture>
@@ -3333,6 +3203,7 @@ function ClubDetail({
         )}
       </Card>
       {i18n.language === "cz" ? <ClubEditorial slug={club.slug} /> : <ClubBookingNotes slug={club.slug} language={i18n.language as LanguageCode} />}
+      <ClubArticleLinks clubSlug={club.slug} language={i18n.language as LanguageCode} />
     </>
   );
 }
@@ -3767,23 +3638,19 @@ function applySeoMeta(meta: SeoMeta) {
 }
 
 function seoTitle(page: Page, selectedClub: Club | null, language: LanguageCode, selectedArticle: NewsArticle | null): string {
-  if (selectedClub) {
-    if (language === "cz") return `${selectedClub.name} – ${selectedClub.locality}: ceník a rezervace | HLEDEJKURTY`;
-    if (language === "ua") return `${selectedClub.name} – ${selectedClub.locality}: падел | HLEDEJKURTY`;
-    return `${selectedClub.name} – ${selectedClub.locality}: padel | HLEDEJKURTY`;
-  }
+  if (selectedClub) return clubSearchTitle(selectedClub, language);
 
   if (page === "allClubs") {
-    if (language === "cz") return "Padelové kluby v Praze | HLEDEJKURTY";
-    if (language === "ua") return "Падел-клуби у Празі | HLEDEJKURTY";
-    return "Padel clubs in Prague | HLEDEJKURTY";
+    if (language === "cz") return "Padelové kluby v Praze a okolí | HLEDEJKURTY";
+    if (language === "ua") return "Падел-клуби Праги й околиць | HLEDEJKURTY";
+    return "Padel clubs in Prague and nearby | HLEDEJKURTY";
   }
 
   if (page === "news") {
     if (selectedArticle) return `${localizedNewsArticle(selectedArticle, language).title} | HLEDEJKURTY`;
-    if (language === "cz") return "Články o padelu: tipy a kluby v Praze | HLEDEJKURTY";
-    if (language === "ua") return "Статті про падел: поради та клуби Праги | HLEDEJKURTY";
-    return "Padel blog: guides and clubs in Prague | HLEDEJKURTY";
+    if (language === "cz") return "Padel v Praze: průvodce, pravidla a tipy na kurty | HLEDEJKURTY";
+    if (language === "ua") return "Падел у Празі: клуби, правила й поради | HLEDEJKURTY";
+    return "Prague padel blog: clubs, rules and playing tips | HLEDEJKURTY";
   }
 
   if (page === "about") {
@@ -3796,8 +3663,8 @@ function seoTitle(page: Page, selectedClub: Club | null, language: LanguageCode,
   if (page === "terms") return `${i18n.t("legal.termsTitle", { lng: language })} | HLEDEJKURTY`;
   if (page === "cookies") return `${i18n.t("legal.cookiesTitle", { lng: language })} | HLEDEJKURTY`;
 
-  if (language === "cz") return "Volné padelové kurty Praha na jednom místě | HLEDEJKURTY";
-  if (language === "ua") return "Вільні падел-корти Праги в одному місці | HLEDEJKURTY";
+  if (language === "cz") return "Volné padelové kurty v Praze | HLEDEJKURTY";
+  if (language === "ua") return "Вільні падел-корти у Празі | HLEDEJKURTY";
   return "Available padel courts in Prague | HLEDEJKURTY";
 }
 

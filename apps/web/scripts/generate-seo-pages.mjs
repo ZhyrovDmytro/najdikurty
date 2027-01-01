@@ -1,9 +1,11 @@
+import { CookiePolicyPage, PrivacyPage, TermsPage } from "../src/legal-pages.tsx";
+import i18n from "../src/i18n.ts";
 import { AxyroPromotion } from "../src/axyro-promotion.tsx";
-import { clubSearchDescription, czechCourtCount, formatOpeningHours, localizedClubPrice } from "../src/club-presentation.ts";
+import { clubSearchDescription, clubSearchTitle, czechCourtCount, formatOpeningHours, localizedClubPrice } from "../src/club-presentation.ts";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ClubEditorial, ClubBookingNotes, DataMethodology, EditorialArticleCards, EditorialLinks, EditorialPage, editorialImage, EDITORIAL_DATE, EDITORIAL_MODIFIED_DATE, EDITORIAL_PAGES, editorialClubs } from "../src/editorial.tsx";
-import { NEWS_ARTICLES, NewsArticlePage, NewsIndexPage, localizedNewsArticle } from "../src/news.tsx";
+import { ClubEditorial, ClubBookingNotes, DataMethodology, EditorialLinks, EditorialPage, editorialImage, EDITORIAL_DATE, EDITORIAL_MODIFIED_DATE, EDITORIAL_PAGES, editorialClubs } from "../src/editorial.tsx";
+import { ClubArticleLinks, LatestNewsCards, NEWS_ARTICLES, NewsArticlePage, NewsIndexPage, localizedNewsArticle } from "../src/news.tsx";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,8 +30,8 @@ const copy = {
   cz: {
     nav: ["Hledat dostupnost", "Kluby", "Články", "Jak to funguje", "Ochrana soukromí", "Podmínky", "Cookies"],
     pages: {
-      home: ["Volné padelové kurty Praha na jednom místě | HLEDEJKURTY", "Najděte volné padelové kurty v Praze na jednom místě. Porovnejte dostupnost, ceny, typ kurtu a Multisport a rezervujte přímo u klubu.", "Najděte volné padelové kurty v Praze na jednom místě", "Porovnejte pravidelně aktualizovanou dostupnost podporovaných pražských padelových klubů v jediném přehledu a rezervaci dokončete v oficiálním systému vybraného klubu."],
-      allClubs: ["Padelové kluby v Praze | HLEDEJKURTY", "Seznam padelových klubů v Praze s adresami, cenami, typy kurtů, podporou Multisport a odkazy na oficiální rezervace.", "Všechny padelové kluby", "Porovnejte sledované padelové kluby v Praze a okolí. Na detailu najdete adresu, počet kurtů, ceny, dostupnost a odkaz na oficiální rezervaci."],
+      home: ["Volné padelové kurty v Praze | HLEDEJKURTY", "Najděte volné padelové kurty v Praze na jednom místě. Porovnejte dostupnost, ceny, typ kurtu a Multisport a rezervujte přímo u klubu.", "Najděte volné padelové kurty v Praze na jednom místě", "Porovnejte pravidelně aktualizovanou dostupnost podporovaných pražských padelových klubů v jediném přehledu a rezervaci dokončete v oficiálním systému vybraného klubu."],
+      allClubs: ["Padelové kluby v Praze a okolí | HLEDEJKURTY", "Seznam padelových klubů v Praze s adresami, cenami, typy kurtů, podporou Multisport a odkazy na oficiální rezervace.", "Všechny padelové kluby", "Porovnejte sledované padelové kluby v Praze a okolí. Na detailu najdete adresu, počet kurtů, ceny, dostupnost a odkaz na oficiální rezervaci."],
       about: ["O vyhledávači padelových kurtů | HLEDEJKURTY", "Zjistěte, jak HLEDEJKURTY shromažďuje a zobrazuje dostupnost padelových kurtů v Praze a jak dokončit rezervaci.", "Jak funguje hledání padelových kurtů", "HLEDEJKURTY pravidelně shromažďuje dostupnost z podporovaných rezervačních systémů v Praze. Vyhledávat můžete podle data, délky hry, počtu kurtů, času a typu kurtu."],
       privacy: ["Ochrana osobních údajů | HLEDEJKURTY", "Přečtěte si zásady ochrany soukromí HLEDEJKURTY včetně předvoleb prohlížeče, analytiky, technických logů a práv návštěvníků.", "Ochrana osobních údajů", "Službu HLEDEJKURTY provozuje Dmytro Zhyrov. Služba nevytváří uživatelské účty, nepřijímá platby ani rezervace kurtů. Zásady popisují omezené technické údaje používané k provozu služby."],
       terms: ["Podmínky používání | HLEDEJKURTY", "Přečtěte si podmínky používání HLEDEJKURTY a omezení informací o dostupnosti, cenách a rezervačních odkazech třetích stran.", "Podmínky používání", "HLEDEJKURTY pomáhá vyhledat možné volné termíny, ale kurty neprodává, nerezervuje ani nepotvrzuje. Konečným zdrojem je vždy systém klubu."],
@@ -41,13 +43,13 @@ const copy = {
       club: [["Dostupnost a oficiální rezervace", "HLEDEJKURTY ukládá dostupnost pro dnešek a následujících sedm dní a podporované zdroje během dne pravidelně obnovuje. Termíny se mohou mezi kontrolami změnit, proto v oficiálním systému klubu potvrďte kurt, konečnou cenu a podmínky rezervace."], ["Porovnejte padelové kluby v Praze", "Prohlédněte si všechny sledované kluby a porovnejte adresy, počet kurtů, ceny, vybavení, podporu Multisport a poslední dostupnost před výběrem místa pro hru. Rezervaci vždy dokončete u konkrétního provozovatele."], ["Aktuální informace před hrou", "Dostupnost a zveřejněné ceny mají informativní charakter. Před cestou zkontrolujte oficiální systém, provozní dobu a pravidla klubu, protože rezervace ostatních hráčů mohou dostupný termín rychle změnit."]]
     },
     labels: ["Adresa", "Kurty", "Cena", "Aktuální zveřejněné ceny najdete v přehledu klubu", "Klub uvádí podporu Multisport.", "Přijímané platební metody ověřte přímo u klubu.", "Všechny sledované kluby", "Hledat dostupnost kurtů", "Informace o klubu"],
-    count: czechCourtCount, clubTitle: (club) => `${club.name} – ${club.locality}: ceník a rezervace | HLEDEJKURTY`
+    count: czechCourtCount
   },
   en: {
     nav: ["Search availability", "Clubs", "Blog", "How it works", "Privacy", "Terms", "Cookies"],
     pages: {
       home: ["Available padel courts in Prague | HLEDEJKURTY", "Find available padel courts in Prague. Compare times, prices, indoor and outdoor courts, and MultiSport, then book directly with the club.", "Find available padel courts in Prague", "Compare regularly updated availability from supported Prague padel clubs in a single overview, then complete your reservation in the club's official booking system."],
-      allClubs: ["Padel clubs in Prague | HLEDEJKURTY", "Browse padel clubs in Prague with addresses, court counts, indoor or outdoor facilities, published prices, Multisport information, and booking links.", "All padel clubs", "Compare tracked padel clubs around Prague and open a detailed page for court information, prices, availability, and official booking links."],
+      allClubs: ["Padel clubs in Prague and nearby | HLEDEJKURTY", "Browse padel clubs in Prague with addresses, court counts, indoor or outdoor facilities, published prices, Multisport information, and booking links.", "All padel clubs", "Compare tracked padel clubs around Prague and open a detailed page for court information, prices, availability, and official booking links."],
       about: ["About the Prague padel court finder | HLEDEJKURTY", "Learn how HLEDEJKURTY collects and presents padel court availability for supported clubs in Prague and how to confirm a booking.", "How the padel court finder works", "HLEDEJKURTY regularly gathers padel availability from supported club booking systems around Prague. Search by date, duration, court count, time window, and indoor or outdoor preference."],
       privacy: ["Privacy Policy | HLEDEJKURTY", "Read the HLEDEJKURTY privacy policy, including browser preferences, analytics, infrastructure logs, and visitor rights.", "Privacy Policy", "HLEDEJKURTY is operated by Dmytro Zhyrov. The service does not create visitor accounts, take payments, or accept court bookings. This policy explains the limited technical data used to operate the service."],
       terms: ["Terms of Use | HLEDEJKURTY", "Read the terms for using HLEDEJKURTY and the limitations of third-party padel availability, prices, and booking links.", "Terms of Use", "HLEDEJKURTY helps visitors discover possible court times but does not sell, reserve, or confirm bookings. The official club system remains the final source."],
@@ -59,13 +61,13 @@ const copy = {
       club: [["Availability and official booking", "HLEDEJKURTY stores availability for today and the next seven days and refreshes supported sources throughout the day. Times can change between checks, so open the venue's official reservation system to confirm the court, final price, and booking conditions."], ["Compare padel clubs in Prague", "Browse every tracked venue to compare addresses, court counts, prices, facilities, Multisport support, and recent availability before choosing where to play. Complete every reservation directly with the selected venue."], ["Current information before playing", "Availability and published prices are informational. Before travelling, check the official booking system, opening hours, and club rules because reservations made by other players can change an available time quickly."]]
     },
     labels: ["Address", "Courts", "Price", "Check current published prices in the club overview", "The club publishes Multisport support.", "Confirm accepted payment methods with the club.", "All tracked clubs", "Search court availability", "Club information"],
-    count: (n) => `${n} padel courts`, clubTitle: (club) => `${club.name} – ${club.locality}: padel | HLEDEJKURTY`
+    count: (n) => `${n} padel courts`
   },
   ua: {
     nav: ["Пошук доступності", "Клуби", "Статті", "Як це працює", "Конфіденційність", "Умови", "Cookies"],
     pages: {
-      home: ["Вільні падел-корти Праги в одному місці | HLEDEJKURTY", "Знайдіть вільні падел-корти Праги в одному місці. Порівнюйте доступність, ціни, типи кортів і Multisport та бронюйте у клубі.", "Знайдіть вільні падел-корти Праги в одному місці", "Порівнюйте регулярно оновлювану доступність підтримуваних падел-клубів Праги в одному огляді та завершуйте бронювання в офіційній системі обраного клубу."],
-      allClubs: ["Падел-клуби у Празі | HLEDEJKURTY", "Список падел-клубів у Празі з адресами, цінами, типами кортів, Multisport і посиланнями на офіційне бронювання.", "Усі падел-клуби", "Порівнюйте падел-клуби у Празі та поруч. На сторінці клубу доступні адреса, кількість кортів, ціни, доступність і офіційне бронювання."],
+      home: ["Вільні падел-корти у Празі | HLEDEJKURTY", "Знайдіть вільні падел-корти Праги в одному місці. Порівнюйте доступність, ціни, типи кортів і Multisport та бронюйте у клубі.", "Знайдіть вільні падел-корти Праги в одному місці", "Порівнюйте регулярно оновлювану доступність підтримуваних падел-клубів Праги в одному огляді та завершуйте бронювання в офіційній системі обраного клубу."],
+      allClubs: ["Падел-клуби Праги й околиць | HLEDEJKURTY", "Список падел-клубів у Празі з адресами, цінами, типами кортів, Multisport і посиланнями на офіційне бронювання.", "Усі падел-клуби", "Порівнюйте падел-клуби у Празі та поруч. На сторінці клубу доступні адреса, кількість кортів, ціни, доступність і офіційне бронювання."],
       about: ["Про пошук падел-кортів | HLEDEJKURTY", "Дізнайтеся, як HLEDEJKURTY збирає та показує доступність падел-кортів у Празі і як підтвердити бронювання.", "Як працює пошук падел-кортів", "HLEDEJKURTY регулярно збирає доступність із підтримуваних систем бронювання у Празі. Шукайте за датою, тривалістю, кількістю кортів, часом і типом корту."],
       privacy: ["Політика конфіденційності | HLEDEJKURTY", "Прочитайте політику конфіденційності HLEDEJKURTY про налаштування браузера, аналітику, технічні журнали та права відвідувачів.", "Політика конфіденційності", "Сервіс HLEDEJKURTY керується Dmytro Zhyrov. Сервіс не створює облікових записів, не приймає платежі й не бронює корти. Політика пояснює обмежені технічні дані для роботи сервісу."],
       terms: ["Умови використання | HLEDEJKURTY", "Прочитайте умови використання HLEDEJKURTY та обмеження інформації про доступність, ціни й зовнішні посилання на бронювання.", "Умови використання", "HLEDEJKURTY допомагає знайти можливі вільні години, але не продає, не резервує й не підтверджує бронювання. Остаточним джерелом є система клубу."],
@@ -77,15 +79,17 @@ const copy = {
       club: [["Доступність та офіційне бронювання", "HLEDEJKURTY зберігає доступність для сьогоднішнього дня та наступних семи днів і регулярно оновлює підтримувані джерела. Час може змінитися між перевірками, тому підтвердьте корт, кінцеву ціну й умови в офіційній системі клубу."], ["Порівняйте падел-клуби у Празі", "Перегляньте всі відстежувані клуби та порівняйте адреси, кількість кортів, ціни, обладнання, підтримку Multisport й останню доступність перед вибором місця для гри. Завершуйте бронювання безпосередньо в обраному закладі."], ["Актуальна інформація перед грою", "Доступність та опубліковані ціни мають інформаційний характер. Перед поїздкою перевірте офіційну систему, години роботи й правила клубу, адже бронювання інших гравців може швидко змінити вільний час."]]
     },
     labels: ["Адреса", "Корти", "Ціна", "Актуальні опубліковані ціни перевіряйте в огляді клубу", "Клуб повідомляє про підтримку Multisport.", "Уточніть способи оплати безпосередньо в клубі.", "Усі відстежувані клуби", "Шукати доступність кортів", "Інформація про клуб"],
-    count: (n) => `${n} падел-кортів`, clubTitle: (club) => `${club.name} – ${club.locality}: падел | HLEDEJKURTY`
+    count: (n) => `${n} падел-кортів`
   }
 };
 
 const newsContent = {
-  cz: { index: ["Články o padelu: tipy a kluby v Praze | HLEDEJKURTY", "Průvodci po padelových klubech, výběry nejlepších kurtů, tipy pro hráče, Multisport a novinky z padelové komunity v Praze.", "Články o padelu", "Průvodci, výběry klubů, tipy pro hráče i novinky z padelové komunity v Praze a okolí."] },
-  en: { index: ["Padel blog: guides and clubs in Prague | HLEDEJKURTY", "Padel club guides, indoor-court roundups, player tips, Multisport comparisons, and stories from Prague's padel community.", "Padel blog", "Guides, club roundups, player tips, and stories from the padel community in and around Prague."] },
-  ua: { index: ["Статті про падел: поради та клуби Праги | HLEDEJKURTY", "Гайди по падел-клубах, добірки найкращих кортів, поради гравцям, Multisport та історії падел-спільноти Праги.", "Статті про падел", "Гайди, добірки клубів, поради гравцям та історії падел-спільноти Праги й околиць."] }
+  cz: { index: ["Padel v Praze: průvodce, pravidla a tipy na kurty | HLEDEJKURTY", "Průvodci po padelových klubech, výběry nejlepších kurtů, tipy pro hráče, Multisport a novinky z padelové komunity v Praze.", "Články o padelu", "Průvodci, výběry klubů, tipy pro hráče i novinky z padelové komunity v Praze a okolí."] },
+  en: { index: ["Prague padel blog: clubs, rules and playing tips | HLEDEJKURTY", "Padel club guides, indoor-court roundups, player tips, Multisport comparisons, and stories from Prague's padel community.", "Padel blog", "Guides, club roundups, player tips, and stories from the padel community in and around Prague."] },
+  ua: { index: ["Падел у Празі: клуби, правила й поради | HLEDEJKURTY", "Гайди по падел-клубах, добірки найкращих кортів, поради гравцям, Multisport та історії падел-спільноти Праги.", "Статті про падел", "Гайди, добірки клубів, поради гравцям та історії падел-спільноти Праги й околиць."] }
 };
+
+const legalPages = { privacy: PrivacyPage, terms: TermsPage, cookies: CookiePolicyPage };
 
 const basePages = [
   ["home", "/"], ["allClubs", "/clubs/"], ["news", "/blog/"], ...NEWS_ARTICLES.map(article => ["newsArticle", `/blog/${article.slug}/`]), ["about", "/about/"], ["privacy", "/privacy-policy/"], ["terms", "/terms-of-use/"], ["cookies", "/cookie-policy/"],
@@ -118,9 +122,9 @@ function localizePage(page, language) {
   }
   if (!page.club) {
     const [title, description, h1, body] = localized.pages[page.key];
-    return { ...page, language, path: localPath(page.basePath, language), title, description, h1, body, lastModified: page.key === "home" && language.code === "en" ? "2026-11-26" : page.lastModified };
+    return { ...page, language, path: localPath(page.basePath, language), title, description, h1: legalPages[page.key] ? i18n.getFixedT(language.code)(`legal.${page.key}Title`) : h1, body, lastModified: page.key === "home" && language.code === "en" ? "2026-11-26" : page.lastModified };
   }
-  return { ...page, language, path: localPath(page.basePath, language), lastModified: "2026-11-26", title: localized.clubTitle(page.club), description: clubSearchDescription(page.club, language.code), h1: language.code === "cz" ? `${page.club.name} – padelové kurty, ceník a rezervace` : page.club.name, body: `${page.club.name}: ${localized.count(page.club.courtCount)} — ${page.club.address}.` };
+  return { ...page, language, path: localPath(page.basePath, language), lastModified: "2026-11-26", title: clubSearchTitle(page.club, language.code), description: clubSearchDescription(page.club, language.code), h1: language.code === "cz" ? `${page.club.name} – padelové kurty, ceník a rezervace` : page.club.name, body: `${page.club.name}: ${localized.count(page.club.courtCount)} — ${page.club.address}.` };
 }
 
 function renderPage(page) {
@@ -153,22 +157,22 @@ function visibleContent(page) {
     React.createElement(AxyroPromotion, { language: page.language.code, variant: "side" }));
   const endPromotion = React.createElement(AxyroPromotion, { language: page.language.code, variant: "article" });
   let details = "";
-  if (page.key === "home") details = `${sections(localized.sections.home)}${renderToStaticMarkup(React.createElement(EditorialLinks, { language: page.language.code })) + `<div class="latestNewsGrid">${renderToStaticMarkup(React.createElement(EditorialArticleCards, { limit: 2, language: page.language.code }))}</div>`}<section><h2>${escapeHtml(clubsLabel)}</h2><p>${escapeHtml(localized.sections.home[2][1])}</p><ul class="seoPrerenderClubs">${clubLinks}</ul></section>`;
+  if (page.key === "home") details = `${sections(localized.sections.home)}${renderToStaticMarkup(React.createElement(LatestNewsCards, { language: page.language.code, onOpenPost: () => {} }))}<section><h2>${escapeHtml(clubsLabel)}</h2><p>${escapeHtml(localized.sections.home[2][1])}</p><ul class="seoPrerenderClubs">${clubLinks}</ul></section>`;
   else if (page.key === "allClubs") details = `${sections(localized.sections.clubs)}<section><h2>${escapeHtml(localized.labels[6])}</h2><ul class="seoPrerenderClubs">${clubLinks}</ul></section>`;
   else if (page.key === "news") details = renderToStaticMarkup(React.createElement(NewsIndexPage, { language: page.language.code, inlinePromotion, onOpenPost: () => {} }));
   else if (page.editorial) details = renderToStaticMarkup(React.createElement(EditorialPage, { page: page.editorial, inlinePromotion, endPromotion: page.editorial.kind === "article" ? endPromotion : undefined }));
   else if (page.key === "newsArticle") details = renderToStaticMarkup(React.createElement(NewsArticlePage, { article: page.selectedArticle, language: page.language.code, inlinePromotion, endPromotion, onOpenClub: () => {} }));
   else if (page.key === "about") details = renderToStaticMarkup(React.createElement(DataMethodology, { language: page.language.code }));
   else if (page.club) details = clubDetails(page.club, page.language);
-  else details = `<section><h2>${escapeHtml(about)}</h2><p><a href="${localPath("/clubs/", page.language)}">${escapeHtml(localized.sections.clubs[0][1])}</a></p></section>`;
-  return `<main class="seoPrerender"><header class="seoPrerenderHeader"><a class="seoPrerenderBrand" href="${localPath("/", page.language)}">HLEDEJKURTY</a><nav class="seoPrerenderNav" aria-label="Primary navigation"><a href="${localPath("/", page.language)}">${escapeHtml(search)}</a><a href="${localPath("/clubs/", page.language)}">${escapeHtml(clubsLabel)}</a><a href="${localPath("/blog/", page.language)}">${escapeHtml(newsLabel)}</a><a href="${localPath("/about/", page.language)}">${escapeHtml(about)}</a></nav></header>${promotion("topbar")}${visibleBreadcrumbs(page)}<div class="axyroPageLayout"><div class="axyroPageContent">${page.key === "newsArticle" || page.key === "news" || page.editorial ? details : `<article><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.body)}</p>${details}</article>`}</div><aside class="axyroDesktopRail">${sidePromotion}</aside></div>${page.editorial || page.key === "newsArticle" || page.key === "news" ? "" : `<div class="axyroInline">${sidePromotion}</div>`}<footer class="seoPrerenderFooter">${renderToStaticMarkup(React.createElement(EditorialLinks, { language: page.language.code }))}<a href="${localPath("/blog/", page.language)}">${escapeHtml(newsLabel)}</a><a href="${localPath("/about/", page.language)}">${escapeHtml(about)}</a><a href="${localPath("/privacy-policy/", page.language)}">${escapeHtml(privacy)}</a><a href="${localPath("/terms-of-use/", page.language)}">${escapeHtml(terms)}</a><a href="${localPath("/cookie-policy/", page.language)}">${escapeHtml(cookies)}</a></footer></main>`;
+  else if (legalPages[page.key]) details = renderToStaticMarkup(React.createElement(legalPages[page.key], { language: page.language.code, inlinePromotion }));
+  return `<main class="seoPrerender"><header class="seoPrerenderHeader"><a class="seoPrerenderBrand" href="${localPath("/", page.language)}">HLEDEJKURTY</a><nav class="seoPrerenderNav" aria-label="${escapeHtml(i18n.getFixedT(page.language.code)("nav.primaryNavigation"))}"><a href="${localPath("/", page.language)}">${escapeHtml(search)}</a><a href="${localPath("/clubs/", page.language)}">${escapeHtml(clubsLabel)}</a><a href="${localPath("/blog/", page.language)}">${escapeHtml(newsLabel)}</a><a href="${localPath("/about/", page.language)}">${escapeHtml(about)}</a></nav></header>${promotion("topbar")}${visibleBreadcrumbs(page)}<div class="axyroPageLayout"><div class="axyroPageContent">${page.key === "newsArticle" || page.key === "news" || page.editorial || legalPages[page.key] ? details : `<article><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.body)}</p>${details}</article>`}</div><aside class="axyroDesktopRail">${sidePromotion}</aside></div>${page.editorial || page.key === "newsArticle" || page.key === "news" ? "" : `<div class="axyroInline">${sidePromotion}</div>`}<footer class="seoPrerenderFooter">${renderToStaticMarkup(React.createElement(EditorialLinks, { language: page.language.code }))}<a href="${localPath("/blog/", page.language)}">${escapeHtml(newsLabel)}</a><a href="${localPath("/about/", page.language)}">${escapeHtml(about)}</a><a href="${localPath("/privacy-policy/", page.language)}">${escapeHtml(privacy)}</a><a href="${localPath("/terms-of-use/", page.language)}">${escapeHtml(terms)}</a><a href="${localPath("/cookie-policy/", page.language)}">${escapeHtml(cookies)}</a></footer></main>`;
 }
 
 function clubDetails(club, language) {
   const localized = copy[language.code];
   const multisport = club.acceptsMultisport ? localized.labels[4] : localized.labels[5];
   const singles = club.hasSinglesCourt ? `<li><strong>1vs1</strong><span>${language.code === "cz" ? "1 tréninkový kurt 1vs1" : language.code === "ua" ? "1 тренувальний корт 1vs1" : "1 training court 1vs1"}</span></li>` : "";
-  return `<section><h2>${escapeHtml(localized.labels[8])}</h2><ul class="seoPrerenderFacts"><li><strong>${escapeHtml(localized.labels[0])}</strong><span>${escapeHtml(club.address)}</span></li><li><strong>${escapeHtml(localized.labels[1])}</strong><span>${escapeHtml(localized.count(club.courtCount))}</span></li>${singles}<li><strong>${escapeHtml(localized.labels[2])}</strong><span>${escapeHtml(localizedClubPrice(club, language.code))}</span></li><li><strong>Multisport</strong><span>${escapeHtml(multisport)}</span></li></ul></section>${pageClubExtras(club, language)}${sections(language.code === "cz" ? [localized.sections.club[0]] : localized.sections.club)}<a class="seoPrerenderCta" href="${localPath("/", language)}">${escapeHtml(localized.labels[7])}</a>`;
+  return `<section><h2>${escapeHtml(localized.labels[8])}</h2><ul class="seoPrerenderFacts"><li><strong>${escapeHtml(localized.labels[0])}</strong><span>${escapeHtml(club.address)}</span></li><li><strong>${escapeHtml(localized.labels[1])}</strong><span>${escapeHtml(localized.count(club.courtCount))}</span></li>${singles}<li><strong>${escapeHtml(localized.labels[2])}</strong><span>${escapeHtml(localizedClubPrice(club, language.code))}</span></li><li><strong>Multisport</strong><span>${escapeHtml(multisport)}</span></li></ul></section>${pageClubExtras(club, language)}${club.availabilityEnabled === false ? "" : `${sections([localized.sections.club[0]])}<a class="seoPrerenderCta" href="${localPath("/", language)}">${escapeHtml(localized.labels[7])}</a>`}`;
 }
 
 function pageClubExtras(club, language) {
@@ -176,8 +180,13 @@ function pageClubExtras(club, language) {
   const hours = formatOpeningHours(club.openingHours, labels, language.code === "cz" ? "Denně" : language.code === "en" ? "Daily" : "Щодня", "—");
   const courtType = club.courtTypes.map(type => language.code === "cz" ? type === "indoor" ? "kryté" : "venkovní" : language.code === "ua" ? type === "indoor" ? "криті" : "відкриті" : type).join(" / ");
   const phone = /^\+?[\d ]+$/.test(club.phone) ? `<p><a href="tel:${club.phone.replaceAll(" ", "")}">${escapeHtml(club.phone)}</a></p>` : "";
-  const facts = `<p><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(club.address)}">${escapeHtml(club.address)}</a></p><p><a href="${escapeHtml(club.bookingPage)}">${escapeHtml(copy[language.code].nav[0])} – ${escapeHtml(club.name)}</a></p><p>${escapeHtml(courtType)}. ${escapeHtml(hours)}</p>${phone}`;
-  return facts + (language.code === "cz" ? renderToStaticMarkup(React.createElement(ClubEditorial, { slug: club.slug })) : renderToStaticMarkup(React.createElement(ClubBookingNotes, { slug: club.slug, language: language.code })));
+  const accessLabel = { cz: "Adresa a otevírací doba", en: "Location and opening hours", ua: "Адреса й години роботи" }[language.code];
+  const bookingLabel = { cz: "Oficiální rezervace", en: "Official booking", ua: "Офіційне бронювання" }[language.code];
+  const facts = `<section><h2>${accessLabel}</h2><p><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(club.address)}">${escapeHtml(club.address)}</a></p><p>${escapeHtml(courtType)} · ${escapeHtml(hours)}</p>${phone}</section><section><h2>${bookingLabel}</h2><p><a href="${escapeHtml(club.bookingPage)}">${bookingLabel} – ${escapeHtml(club.name)}</a></p></section>`;
+  const notes = language.code === "cz" ? ClubEditorial : ClubBookingNotes;
+  return facts
+    + renderToStaticMarkup(React.createElement(notes, { slug: club.slug, language: language.code }))
+    + renderToStaticMarkup(React.createElement(ClubArticleLinks, { clubSlug: club.slug, language: language.code }));
 }
 function sections(values) { return values.map(([heading, body]) => `<section><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(body)}</p></section>`).join(""); }
 function socialAlt(page) { return page.club ? `${page.club.name} – padelové kurty` : page.key === "newsArticle" || page.editorial ? page.h1 : "HLEDEJKURTY – padelové kurty v Praze"; }
@@ -205,9 +214,9 @@ function breadcrumbStructuredData(page, canonical) {
   return { "@type": "BreadcrumbList", itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, item: item.url })) };
 }
 function visibleBreadcrumbs(page) {
-  if (!page.club) return "";
+  if (!page.club && !page.editorial && page.key !== "newsArticle") return "";
   const items = breadcrumbStructuredData(page, new URL(page.path, SITE_ORIGIN).toString()).itemListElement;
-  return `<nav aria-label="${page.language.code === "cz" ? "Drobečková navigace" : "Breadcrumbs"}"><ol class="breadcrumbs">${items.map((item, index) => `<li>${index === items.length - 1 ? `<span aria-current="page">${escapeHtml(item.name)}</span>` : `<a href="${new URL(item.item).pathname}">${escapeHtml(item.name)}</a>`}</li>`).join("")}</ol></nav>`;
+  return `<nav aria-label="${({ cz: "Drobečková navigace", ua: "Навігаційний шлях", en: "Breadcrumbs" })[page.language.code]}"><ol class="breadcrumbs">${items.map((item, index) => `<li>${index === items.length - 1 ? `<span aria-current="page">${escapeHtml(item.name)}</span>` : `<a href="${new URL(item.item).pathname}">${escapeHtml(item.name)}</a>`}</li>`).join("")}</ol></nav>`;
 }
 function buildSitemap(values) {
   const urls = values.map((page) => { const alternates = [...alternateUrls(page), ["x-default", new URL(page.basePath, SITE_ORIGIN).toString()]]; return `  <url>\n    <loc>${new URL(page.path, SITE_ORIGIN)}</loc>\n${alternates.map(([lang, href]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${href}" />`).join("\n")}\n    <lastmod>${page.lastModified}</lastmod>\n  </url>`; }).join("\n");

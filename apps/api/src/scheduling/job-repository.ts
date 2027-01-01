@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, gt, inArray, lt, lte, or, sql } from "drizzle-orm";
-import type { IndexedClubRegistration } from "../indexing/catalog.js";
+import { indexedClubSlugs, type IndexedClubRegistration } from "../indexing/catalog.js";
 import type { Database } from "../db/client.js";
 import { bookingProviders, clubs, scrapeTargets, type ScrapeTargetRow } from "../db/schema.js";
 import { DrizzleAvailabilityIndexRepository } from "../db/repository.js";
@@ -166,15 +166,17 @@ export class ScrapeJobRepository {
       const candidates = await transaction
         .select({ id: scrapeTargets.id })
         .from(scrapeTargets)
+        .innerJoin(clubs, eq(scrapeTargets.clubId, clubs.id))
         .where(
           and(
             or(eq(scrapeTargets.status, "pending"), eq(scrapeTargets.status, "failed")),
+            inArray(clubs.slug, indexedClubSlugs()),
             lte(scrapeTargets.nextRefreshAt, now)
           )
         )
         .orderBy(desc(scrapeTargets.priority), asc(scrapeTargets.nextRefreshAt))
         .limit(limit)
-        .for("update", { skipLocked: true });
+        .for("update", { of: scrapeTargets, skipLocked: true });
       if (candidates.length === 0) return [];
 
       const ids = candidates.map(({ id }) => id);

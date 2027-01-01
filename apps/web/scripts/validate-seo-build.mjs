@@ -19,6 +19,7 @@ try {
   errors.push("Missing or unreadable /favicon.ico fallback");
 }
 const titles = new Map();
+const descriptions = new Map();
 const appSource = await readFile(path.join(appDir, "src/main.tsx"), "utf8");
 const catalog = JSON.parse(await readFile(path.join(appDir, "src/club-facts.json"), "utf8"));
 const localizedPrices = JSON.parse(await readFile(path.join(appDir, "src/editorial-prices.json"), "utf8"));
@@ -27,7 +28,8 @@ const articleImages = JSON.parse(await readFile(path.join(appDir, "src/article-i
 const sourceClubSlugs = new Set(catalog.map(club => club.slug));
 const sourceClubs = new Map(catalog.map(club => [club.slug, club]));
 const editorialCopy = JSON.parse(await readFile(path.join(appDir, "src/editorial-copy.json"), "utf8"));
-const expectedLocationCount = (8 + sourceClubSlugs.size) * 3 + editorialPages.reduce((total, page) => total + (page.czechOnly ? 1 : 3), 0);
+const newsSlugs = ["the-court-opening", "padelmanie-chodov"];
+const expectedLocationCount = (7 + newsSlugs.length + sourceClubSlugs.size) * 3 + editorialPages.reduce((total, page) => total + (page.czechOnly ? 1 : 3), 0);
 
 check(locations.length === expectedLocationCount, `Expected ${expectedLocationCount} sitemap URLs, found ${locations.length}`);
 check(new Set(locations).size === locations.length, "Sitemap contains duplicate URLs");
@@ -97,6 +99,18 @@ for (const location of locations) {
   check(Boolean(title), `${location} has no title`);
   check(html.includes('sizes="96x96" href="/favicon.ico"'), `${location} does not link the root favicon`);
   check(Boolean(description), `${location} has no meta description`);
+  check(!descriptions.has(description), `${location} shares its description with ${descriptions.get(description)}`);
+  descriptions.set(description, location);
+  if (["/privacy-policy/", "/terms-of-use/", "/cookie-policy/"].includes(basePath)) {
+    check(initialContent.includes('class="legalPage"') && (initialContent.match(/<h2\b/g) ?? []).length >= 4,
+      `${location} omits full policy content from initial HTML`);
+  }
+  if (basePath === "/") {
+    const prefix = languagePrefix === "cs" ? "" : `/${languagePrefix}`;
+    for (const slug of newsSlugs) {
+      check(initialContent.includes(`href="${prefix}/blog/${slug}/"`), `${location} omits the homepage link to ${slug}`);
+    }
+  }
   check(description.length >= 70 && description.length <= 180, `${location} description length is ${description.length}`);
   check(canonical === location, `${location} canonical is ${canonical || "missing"}`);
   check(htmlLanguage === expectedLanguage, `${location} html language is ${htmlLanguage || "missing"}`);
@@ -177,7 +191,9 @@ for (const location of locations) {
     for (const post of editorialPages.filter(page => page.kind === "article" && (!page.czechOnly || languagePrefix === "cs"))) {
       check(html.includes(post.path), `${location} omits article ${post.path}`);
     }
-    check(html.includes("the-court-opening/"), `${location} omits the original news article`);
+    for (const slug of newsSlugs) {
+      check(html.includes(`/blog/${slug}/`), `${location} omits news article ${slug}`);
+    }
   }
   if (basePath === "/padel-praha/") check(!initialContent.includes("<table>"), `${location} duplicates the price table`);
   if (editorial) {

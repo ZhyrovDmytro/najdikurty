@@ -14,7 +14,8 @@ interface ParseOptions {
 interface ReservantoDay {
   dayFormatted: string;
   locations: Array<{
-    sources: ReservantoSource[];
+    sources?: ReservantoSource[];
+    groups?: Array<{ sources: ReservantoSource[] }>;
   }>;
 }
 
@@ -41,7 +42,7 @@ export function parseReservantoAvailability(html: string, options: ParseOptions)
     throw new Error(`Date ${options.date} is not present in the Reservanto calendar`);
   }
 
-  const sources = day.locations.flatMap((location) => location.sources).slice(0, 3);
+  const sources = courtSources(day);
   if (sources.length === 0) {
     throw new Error(`No Reservanto courts found for ${options.date}`);
   }
@@ -133,11 +134,14 @@ function findJsonArrayEnd(value: string, start: number): number {
   throw new Error("Could not parse Reservanto days model");
 }
 
+function courtSources(day: ReservantoDay): ReservantoSource[] {
+  const grouped = day.locations.flatMap(({ groups }) => groups?.flatMap(({ sources }) => sources) ?? []);
+  return grouped.length ? grouped : day.locations.flatMap(({ sources }) => sources ?? []).slice(0, 3);
+}
+
 function findDay(days: ReservantoDay[], date: string): ReservantoDay | undefined {
   return days.find((day) =>
-    day.locations.some((location) =>
-      location.sources.some((source) => source.availability.some((cell) => cell.StartTime.startsWith(`${date}T`)))
-    )
+    courtSources(day).some((source) => source.availability.some((cell) => cell.StartTime.startsWith(`${date}T`)))
   );
 }
 

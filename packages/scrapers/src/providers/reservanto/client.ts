@@ -6,7 +6,9 @@ const PRAGUE_TIMEZONE = "Europe/Prague";
 const BASE_URL = "https://booking.reservanto.cz";
 const DEFAULT_FORM_URL = `${BASE_URL}/form/?id=22277`;
 const CALENDAR_URL = `${BASE_URL}/PlaceRentalLike/Step2_Calendar`;
-const PADEL_SERVICE_ID = "99005";
+const DEFAULT_SERVICE_ID = "99005";
+
+export const PADELMANIE_BOOKING_URL = "https://booking.reservanto.cz/Modal/?id=24706&seg=1029&sId=113217&sIds=113217";
 
 export interface ReservantoFetchOptions {
   formUrl?: string;
@@ -33,7 +35,8 @@ export async function fetchReservantoAvailability(options: ReservantoFetchOption
     throw new Error(`Reservanto form request failed with ${formResponse.status}`);
   }
 
-  const payload = buildCalendarPayload(formHtml, date);
+  const serviceId = new URL(formUrl).searchParams.get("sId") ?? DEFAULT_SERVICE_ID;
+  const payload = buildCalendarPayload(formHtml, date, serviceId);
   const calendarResponse = await fetchImpl(CALENDAR_URL, {
     method: "POST",
     headers: {
@@ -60,7 +63,7 @@ export async function fetchReservantoAvailability(options: ReservantoFetchOption
   });
 }
 
-function buildCalendarPayload(formHtml: string, date: string): URLSearchParams {
+function buildCalendarPayload(formHtml: string, date: string, serviceId: string): URLSearchParams {
   const $ = cheerio.load(formHtml);
   const payload = new URLSearchParams();
 
@@ -71,7 +74,7 @@ function buildCalendarPayload(formHtml: string, date: string): URLSearchParams {
   });
 
   const weekStart = weekStartDateParts(date);
-  payload.set("BookingServiceViewModel.BookingServiceId", PADEL_SERVICE_ID);
+  payload.set("BookingServiceViewModel.BookingServiceId", serviceId);
   payload.set("BookingTimeViewModel.LastMondayDay", String(weekStart.day));
   payload.set("BookingTimeViewModel.LastMondayMonth", String(weekStart.month));
   payload.set("BookingTimeViewModel.LastMondayYear", String(weekStart.year));

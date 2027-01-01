@@ -18,6 +18,7 @@ const clubImageNames = [
   "padel-dzus",
   "padel-hall-radotin",
   "padel-neride",
+  "padelmanie",
   "padel-powers-smichov",
   "padel-prosek",
   "padel-radotin",

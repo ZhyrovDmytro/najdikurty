@@ -7,6 +7,8 @@ describe("indexed provider catalog", () => {
     const registrations = slugs.map(getIndexedClubRegistration);
 
     expect(slugs).toHaveLength(18);
+    expect(slugs).toContain("padelmanie");
+    expect(slugs).not.toContain("padel-hall-radotin");
     expect(new Set(registrations.map(({ provider }) => provider.id))).toEqual(new Set([
       "skysportcity",
       "jdemenato",
@@ -35,15 +37,14 @@ describe("indexed provider catalog", () => {
     expect(getIndexedClubRegistration("tk-sparta-praha").providerName).toBe("JdemeNaTo public portal");
     expect(getIndexedClubRegistration("tk-sparta-praha").refreshCadenceMinutes).toBeUndefined();
     expect(() => getIndexedClubRegistration("padel-radotin")).not.toThrow();
-    expect(() => getIndexedClubRegistration("padel-hall-radotin")).not.toThrow();
     expect(() => getIndexedClubRegistration("padel-cakovice")).not.toThrow();
     expect(() => getIndexedClubRegistration("the-court")).not.toThrow();
     expect(() => getIndexedClubRegistration("ltc-modrany-2005")).not.toThrow();
 
-    for (const slug of ["head-tenis-centrum-vestec", "plechovka-dubec", "padel-radotin", "padel-hall-radotin", "padel-cakovice", "the-court", "ltc-modrany-2005"]) {
+    for (const slug of ["head-tenis-centrum-vestec", "plechovka-dubec", "padel-radotin", "padel-cakovice", "the-court", "ltc-modrany-2005"]) {
       expect(getIndexedClubRegistration(slug).providerName).toBe("iSportSystem public API");
     }
-    const externalIds = ["head-tenis-centrum-vestec", "plechovka-dubec", "padel-radotin", "padel-hall-radotin", "padel-cakovice", "the-court", "ltc-modrany-2005"]
+    const externalIds = ["head-tenis-centrum-vestec", "plechovka-dubec", "padel-radotin", "padel-cakovice", "the-court", "ltc-modrany-2005"]
       .map((slug) => getIndexedClubRegistration(slug).club.providerExternalId);
     expect(new Set(externalIds).size).toBe(externalIds.length);
     expect(getIndexedClubRegistration("the-court").club.providerConfig).toMatchObject({

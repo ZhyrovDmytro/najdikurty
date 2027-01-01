@@ -9,6 +9,7 @@ import {
   fetchRogerOnlineAvailability,
   fetchSkySportCityAvailability,
   LegacyAvailabilityProviderAdapter,
+  PADELMANIE_BOOKING_URL,
   PlaytomicAvailabilityProvider,
   createPlaytomicClub,
   type AvailabilityResult,
@@ -94,7 +95,6 @@ const REGISTRATIONS: Record<string, RegistrationFactory> = {
   "head-tenis-centrum-vestec": () => isportSystemRegistration(requiredISportSystemClub("head-tenis-centrum-vestec")),
   "plechovka-dubec": () => isportSystemRegistration(requiredISportSystemClub("plechovka-dubec")),
   "padel-radotin": () => isportSystemRegistration(requiredISportSystemClub("padel-radotin")),
-  "padel-hall-radotin": () => isportSystemRegistration(requiredISportSystemClub("padel-hall-radotin")),
   "padel-cakovice": () => isportSystemRegistration(requiredISportSystemClub("padel-cakovice")),
   "the-court": () => isportSystemRegistration(requiredISportSystemClub("the-court")),
   "ltc-modrany-2005": () => isportSystemRegistration(requiredISportSystemClub("ltc-modrany-2005")),
@@ -109,6 +109,18 @@ const REGISTRATIONS: Record<string, RegistrationFactory> = {
     }),
     "Reservanto",
     (input) => fetchReservantoAvailability(legacyOptions(input))
+  ),
+  padelmanie: () => legacyRegistration(
+    club({
+      slug: "padelmanie",
+      name: "Padelmanie",
+      providerId: "reservanto",
+      providerExternalId: "form-24706-service-113217",
+      bookingUrl: PADELMANIE_BOOKING_URL,
+      courtIndoor: true
+    }),
+    "Reservanto",
+    (input) => fetchReservantoAvailability({ ...legacyOptions(input), formUrl: PADELMANIE_BOOKING_URL })
   ),
   "padel-dzus": () => legacyRegistration(
     club({

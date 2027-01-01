@@ -93,9 +93,9 @@ sk-slavia-praha-padel
 head-tenis-centrum-vestec
 plechovka-dubec
 padel-radotin
-padel-hall-radotin
 padel-cakovice
 padel-neride
+padelmanie
 padel-dzus
 padel-powers-smichov
 one-padel

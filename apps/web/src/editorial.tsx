@@ -12,6 +12,7 @@ import english from "./editorial-en.json";
 import ukrainian from "./editorial-ua.json";
 import copy from "./editorial-copy.json";
 import sourceLabels from "./editorial-source-labels.json";
+import automatedSources from "./editorial-automated-sources.json";
 import { type LanguageCode } from "./i18n";
 import { distanceInKilometers } from "./distance";
 
@@ -39,6 +40,7 @@ type ClubSource = { checkedAt: string; sources: Array<{ label: string; url: stri
 export const priceChecks: Record<string, { checkedAt: string; url: string; standardMinimum: number }> = priceChecksData;
 const sources: Record<string, ClubSource> = sourceData;
 export const EDITORIAL_SOURCES: Record<string, { label: string; url: string }> = {
+  ...automatedSources,
   powersVouchers: {"label": "Padel Powers – dárkové poukazy", "url": "https://www.padelpowers.com/vouchers/"},
   oneVouchers: {"label": "One Padel Zličín – dárkové vouchery", "url": "https://onepadel.cz/articles/daruj-padel"},
   padelmanie: {"label": "Padelmanie Chodov – nabídka klubu", "url": "https://padelmanie.cz/"},
@@ -253,7 +255,7 @@ export function EditorialPage({ page, inlinePromotion, endPromotion }: { page: E
       {page.kind === "multisport" || page.kind === "indoor" ? <section className="newsArticleSection"><h2>{page.kind === "multisport" ? "MultiSport" : text.indoorLink}</h2><p>{page.kind === "multisport" ? text.msCaption : text.indoorCaption}</p><ul>{rows.map(club => <li key={club.slug}><a href={href(`/clubs/${club.slug}/`)}>{club.name}</a> – {page.kind === "multisport" ? multisportLabel(club, language) : `${club.courtCount} ${text.total}; ${courtLabel(club, language)}`} {(multisportSources[club.slug] || club.slug === "one-padel" || club.slug === "padel-neride") && page.kind === "multisport" ? <a href={multisportSources[club.slug]?.url ?? (club.slug === "one-padel" ? EDITORIAL_SOURCES.oneMultisport.url : EDITORIAL_SOURCES.neride.url)}>{text.msSource} (31. 10. 2026)</a> : null}</li>)}</ul></section> : null}
       {multisportSearchLink}
       {page.kind === "areas" ? <section className="newsArticleSection"><h2>{text.areas}</h2>{[...new Set(clubs.map(club => club.district))].sort((a,b) => a.localeCompare(b, "cs", { numeric: true })).map(district => <section key={district}><h3>{district}</h3><ul>{clubs.filter(club => club.district === district).map(club => <li key={club.slug}><a href={href(`/clubs/${club.slug}/`)}>{club.name}</a> – {club.address}</li>)}</ul></section>)}</section> : null}
-      <section className="newsArticleSection"><h2>{text.mentioned}</h2><ul>{selected.map(club => <li key={club.slug}><a href={href(`/clubs/${club.slug}/`)}>{club.name}: {text.profile}</a></li>)}</ul></section>
+      {selected.length ? <section className="newsArticleSection"><h2>{text.mentioned}</h2><ul>{selected.map(club => <li key={club.slug}><a href={href(`/clubs/${club.slug}/`)}>{club.name}: {text.profile}</a></li>)}</ul></section> : <p><a href={href("/clubs/")}>{text.directoryLink}</a></p>}
       <section className="newsArticleSection"><h2>{language === "cz" ? "Související čtení" : language === "en" ? "Related reading" : "Пов’язані статті"}</h2>
         <ul>{page.related.map(path => {
           const related = EDITORIAL_PAGES.find(item => item.basePath === path && item.language === language)!;
@@ -261,7 +263,7 @@ export function EditorialPage({ page, inlinePromotion, endPromotion }: { page: E
         })}</ul>
       </section>
       <EditorialLinks language={language} />
-      <section className="newsArticleSection"><h2>{text.sources}</h2><p>{text.sourcesBody}</p><ul>{page.sources.map(id => <li key={id}><a href={EDITORIAL_SOURCES[id].url}>{language === "cz" ? EDITORIAL_SOURCES[id].label : (sourceLabels[language] as Record<string, string>)[id]}</a></li>)}</ul></section>
+      <section className="newsArticleSection"><h2>{text.sources}</h2><p>{text.sourcesBody}</p><ul>{page.sources.map(id => <li key={id}><a href={EDITORIAL_SOURCES[id].url}>{language === "cz" ? EDITORIAL_SOURCES[id].label : ((sourceLabels[language] as Record<string, string>)[id] ?? EDITORIAL_SOURCES[id].label)}</a></li>)}</ul></section>
       {page.kind === "hub" ? <section aria-label={text.articles}><div className="newsList"><EditorialArticleCards language={language} /></div></section> : null}
       {endPromotion}
   </ArticleLayout>;

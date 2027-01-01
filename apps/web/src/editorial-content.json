@@ -1,5 +1,46 @@
 [
   {
+    "path": "/blog/fip-beyond-2027/",
+    "kind": "article",
+    "czechOnly": false,
+    "publishedAt": "2027-01-01",
+    "imageId": "local-tournament",
+    "title": "FIP Beyond 2027: jak se přihlásit na amatérský turnaj v padelu",
+    "description": "FIP Beyond 2027 umožní odehrát dva turnaje před zaplacením členství. Podívejte se na věkové kategorie, první evropské termíny a co ověřit před cestou.",
+    "intro": "Mezinárodní padelová federace (FIP) oznámila změny pro sezónu 2027 svého amatérského okruhu FIP Beyond. Hráči si mohou vyzkoušet dva turnaje před zaplacením ročního členství. Pokud plánujete první výjezd z Česka, začněte výběrem věkové kategorie a kontrolou propozic konkrétního turnaje.",
+    "sections": [
+      {
+        "heading": "Co znamenají dva turnaje před zaplacením členství",
+        "body": "Podle FIP mohou hráči v sezóně 2027 nastoupit na dva turnaje zdarma před úhradou ročního členství. Před registrací si u pořadatele ověřte, jak se nabídka uplatňuje a jaké výdaje budete hradit zvlášť. Do rozpočtu si započítejte cestu a ubytování."
+      },
+      {
+        "heading": "Jak vybrat věkovou kategorii",
+        "body": "Okruh má šest věkových kategorií: 18–39, 40+, 45+, 50+, 55+ a 60+. Na jedné akci může hráč nastoupit nejvýše ve dvou kategoriích: vlastní a nejbližší nižší, pokud se vypisuje. Před přihlášením zkontrolujte podmínky pro oba hráče a pravidla případné druhé přihlášky."
+      },
+      {
+        "heading": "Které evropské turnaje FIP oznámila",
+        "body": "V prosincovém oznámení FIP uvádí Řím (B3, 26. dubna až 2. května 2027) a Manchester (B2, 17. až 23. května 2027). Jde o termíny celých turnajů. Před nákupem jízdenek nebo letenek si ověřte rozpis své kategorie a čas prezence."
+      },
+      {
+        "heading": "Jak se mění formát zápasů",
+        "body": "Formát bude záviset na počtu přihlášených dvojic a může zahrnovat skupiny nebo vyřazovací část. V kategoriích 55+ a 60+ se za stavu 1:1 na sety hraje místo třetího setu super tie-break. U B1 plánuje FIP přenosy od semifinále na svém kanálu YouTube."
+      },
+      {
+        "heading": "Co si projít s parťákem před registrací",
+        "body": "Domluvte se na kategorii, rozpočtu a nejzazším termínu, do kdy můžete cestu potvrdit. U pořadatele zkontrolujte uzávěrku, pravidla přijetí a harmonogram. Při přípravě si v Praze zkuste jeden trénink v turnajovém tempu, včetně rozehrání tie-breaku a domluvy, kdo bere míč uprostřed."
+      }
+    ],
+    "clubs": [],
+    "sources": [
+      "fipBeyond2027"
+    ],
+    "primaryQuery": "FIP Beyond 2027",
+    "related": [
+      "/blog/padel-turnaje-praha/",
+      "/padel-praha/"
+    ]
+  },
+  {
     "path": "/blog/darkovy-poukaz-padel-praha/",
     "kind": "article",
     "czechOnly": true,
@@ -11,7 +52,7 @@
     "sections": [
       {
         "heading": "Tři možnosti podle lokality",
-        "body": "Padel Powers na Smíchově nabízí poukaz zaslaný e-mailem a na Smíchově také fyzickou kartu. One Padel ve Zličíně popisuje využití voucheru včetně tréninků. Padelmanie na Chodově uvádí poukazy na kurty, tréninky a další služby areálu. Podmínky každého vydavatele zkontrolujte na jeho stránce před nákupem."
+        "body": "Padel Powers na Smíchově nabízí poukaz zaslaný e-mailem a na Smíchově také fyzickou kartu. One Padel ve Zličíně popisuje využití voucheru včetně tréninků. [Padelmanie na Chodově](/blog/padelmanie-chodov/) uvádí poukazy na kurty, tréninky a další služby areálu. Podmínky každého vydavatele zkontrolujte na jeho stránce před nákupem."
       },
       {
         "heading": "Kolik darovat čtyřem hráčům",
@@ -179,7 +220,7 @@
     "czechOnly": true,
     "publishedAt": "2026-11-26",
     "imageId": "beginners",
-    "title": "Půjčení padelové rakety v Praze: co si ověřit před rezervací",
+    "title": "Půjčení padelové rakety v Praze: kde se zeptat a co ověřit",
     "description": "Kde je doložené půjčení raket a jak ověřit vybavení pro celou čtveřici před rezervací kurtu.",
     "intro": "Pokud hrajete poprvé, půjčení rakety umožní vyzkoušet hru před nákupem vlastní. Ověřte ale počet kusů, cenu za kus a způsob vyzvednutí. Volný kurt v kalendáři ještě neříká, že bude otevřená recepce nebo že na vás budou čekat čtyři rakety.",
     "sections": [
@@ -225,7 +266,7 @@
     "czechOnly": true,
     "publishedAt": "2026-11-26",
     "imageId": "choose-club",
-    "title": "Padel v Praze dnes: jak najít volný kurt na poslední chvíli",
+    "title": "Volný padelový kurt v Praze dnes: jak najít termín",
     "description": "Postup pro rezervaci padelu ještě dnes, včetně náhradního času, délky hry a kontroly rezervace.",
     "intro": "Nejdřív si s partou stanovte nejdřívější začátek, nejzazší konec a čas dojezdu. Ve [vyhledávači Hledejkurty](/) zvolte dnešek, délku hry a časové okno, které opravdu zvládnete. Výsledky vycházejí z poslední úspěšné kontroly podporovaných klubů; rezervaci potvrdíte u vybraného klubu.",
     "sections": [
@@ -359,7 +400,7 @@
     "czechOnly": true,
     "publishedAt": "2026-11-26",
     "imageId": "winter-indoor",
-    "title": "Samoobslužný padelový kurt v Praze: vstup, světla a potvrzení rezervace",
+    "title": "Samoobslužný padel v Praze: rezervace, vstup a světla",
     "description": "Co zkontrolovat v potvrzení rezervace, když jdete na kurt bez recepce nebo mimo běžnou otevírací dobu.",
     "intro": "U termínu bez obsluhy je stejně důležité vědět, jak se dostanete ke kurtu, jako mít zaplaceno. Postup se může lišit podle areálu, pobočky nebo denní doby. Pokud potvrzení žádný návod neobsahuje, vyžádejte si ho od klubu před cestou.",
     "sections": [
@@ -447,7 +488,7 @@
     "kind": "hub",
     "title": "Padel v Praze: kluby, ceny a rezervace",
     "description": "Srovnejte 18 padelových klubů v Praze a okolí. Přehled cen, krytých kurtů, Multisport a míst pro první hru s odkazy na volné termíny.",
-    "intro": "V Praze a okolí vybíráte z 18 klubů v našem katalogu. Pro první hru hledejte půjčovnu a případně lekci; pro pravidelnou čtyřhru porovnejte hlavně společný termín, dojezd a cenu. Dostupnost hledáme pro dnešek a dalších sedm dní, rezervaci dokončíte přímo u klubu.",
+    "intro": "Katalog zahrnuje kluby v Praze i v okolí. Pro první hru hledejte půjčovnu a případně lekci; pro pravidelnou čtyřhru porovnejte hlavně společný termín, dojezd a cenu. Dostupnost hledáme pro dnešek a dalších sedm dní, rezervaci dokončíte přímo u klubu.",
     "sections": [
       {
         "heading": "Nejdřív místo, potom konkrétní termín",
@@ -486,7 +527,7 @@
   {
     "path": "/padel-praha-ceny/",
     "kind": "prices",
-    "title": "Ceník padelu v Praze 2026: srovnání klubů",
+    "title": "Ceny padelu v Praze podle klubu a času hry",
     "description": "Hodinové ceny padelu v 18 pražských a okolních klubech. Časová pásma, typ kurtu, Multisport, zdroje a jasně označené neověřené údaje.",
     "intro": "Cena se zpravidla vztahuje na celý kurt za hodinu, nikoli na jednoho hráče. Například Padel Powers zveřejňuje 800 Kč ve všední den do 16 h a 900 Kč večer a o víkendu. Níže uvádíme také dosavadní katalogové tarify, které nebyly nově ověřeny.",
     "sections": [
@@ -531,7 +572,7 @@
   {
     "path": "/padel-praha-multisport/",
     "kind": "multisport",
-    "title": "Padel s Multisport v Praze: kluby a podmínky",
+    "title": "Padel s MultiSport v Praze: kde platí karta a jaké jsou doplatky",
     "description": "Kde v Praze uplatnit MultiSport na padel. Porovnejte doložené podmínky, kredit, doplatky a další kluby s dosud neověřenou podporou karty.",
     "intro": "MultiSport neznamená automaticky celý kurt bez platby. Rozhoduje počet karet, čas hry a způsob vyrovnání. U One Padel je vrácení formou klubového kreditu, který lze použít při další návštěvě.",
     "sections": [
@@ -579,7 +620,7 @@
   {
     "path": "/kryty-padel-praha/",
     "kind": "indoor",
-    "title": "Krytý padel v Praze: haly pro zimní hraní",
+    "title": "Kryté padelové kurty v Praze a okolí",
     "description": "Přehled krytých padelových kurtů v Praze a okolí. Porovnejte haly, počet kurtů, hodinové ceny a dostupnost před zimní rezervací.",
     "intro": "Pro zimní padel vybírejte konkrétní krytý kurt. V katalogu najdete čistě halové i smíšené areály. Název klubu ani celkový počet kurtů sám o sobě neříká, kolik je jich právě v hale.",
     "sections": [
@@ -628,7 +669,7 @@
   {
     "path": "/padel-praha-podle-lokalit/",
     "kind": "areas",
-    "title": "Kde hrát padel v Praze podle lokality",
+    "title": "Kde hrát padel v Praze: kluby podle čtvrtí",
     "description": "Padel na Smíchově, v Hostivaři, Radotíně i dalších částech Prahy. Kluby podle adresy v jednom přehledu s odkazy na ceny a rezervace.",
     "intro": "Nejdřív vyberte část Prahy, kam se pohodlně dostanou všichni hráči. Smíchov, Zličín, Hostivař a Radotín nabízejí různé možnosti; katalog zahrnuje i okolní obce včetně Jinočan a Vestce. U každého místa kontrolujte adresu a trasu pro skutečný čas hry.",
     "sections": [
@@ -676,7 +717,7 @@
   {
     "path": "/blog/kolik-stoji-padel-praha/",
     "kind": "article",
-    "title": "Kolik stojí první hra padelu v Praze",
+    "title": "Kolik stojí první hra padelu v Praze ve čtyřech",
     "description": "Spočítejte cenu padelu pro čtyři hráče: kurt, půjčení raket a délka hry. Konkrétní příklad z ceníku Padel Powers a odkazy na srovnání klubů.",
     "intro": "Při čtyřhře se cena celého kurtu dělí mezi čtyři hráče. V Padel Powers vychází hodina za 800 Kč na 200 Kč na osobu, večerních 900 Kč na 225 Kč. Vybavení a další služby počítejte zvlášť.",
     "sections": [
@@ -1058,7 +1099,7 @@
   {
     "path": "/blog/padel-lekce-treneri-praha/",
     "kind": "article",
-    "title": "Padel lekce a trenéři v Praze: jak vybírat",
+    "title": "Lekce padelu v Praze: jak vybrat trenéra",
     "description": "Které pražské padelové kluby zveřejňují lekce a jak porovnat nabídku trenérů. Individuální či skupinový trénink, vybavení a cena kurtu.",
     "intro": "Lekce nabízí například One Padel, Padel Powers, Džus a Neride. Nejdřív si ujasněte, zda chcete první seznámení s hrou, společný trénink čtveřice, nebo individuální práci na technice.",
     "sections": [

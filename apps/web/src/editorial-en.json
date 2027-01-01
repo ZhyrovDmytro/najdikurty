@@ -1,8 +1,35 @@
 {
+  "/blog/fip-beyond-2027/": {
+    "title": "FIP Beyond 2027: how to enter an amateur padel tournament",
+    "description": "FIP Beyond lets players try two tournaments before paying annual membership in 2027. See the age groups, early European dates and what to check before travelling.",
+    "intro": "The International Padel Federation (FIP) has announced the 2027 changes to its amateur FIP Beyond circuit. Players can try two tournaments before paying annual membership. If you are planning your first trip from Czechia, choose an age group and read the event rules before booking travel.",
+    "sections": [
+      {
+        "heading": "What the two tournaments before membership cover",
+        "body": "FIP says players can enter two tournaments for free in 2027 before paying the annual membership fee. Ask the organiser how to claim the offer and which costs you will pay separately. Set aside money for travel and accommodation."
+      },
+      {
+        "heading": "How to choose an age group",
+        "body": "The circuit has six age groups: 18–39, 40+, 45+, 50+, 55+ and 60+. At a single event, a player can enter up to two groups: their own and the next younger one, if it is offered. Check eligibility for both players and the rules for a second entry before registering."
+      },
+      {
+        "heading": "Which European dates FIP announced",
+        "body": "FIP’s December announcement lists Rome (B3, 26 April to 2 May 2027) and Manchester (B2, 17 to 23 May 2027). These are the full event dates. Check the schedule and check-in time for your group before buying tickets."
+      },
+      {
+        "heading": "How the match format is changing",
+        "body": "The format depends on the number of pairs and can include groups or a knockout draw. In 55+ and 60+, a super tie-break replaces the third set when the score is one set each. FIP plans to stream B1 matches from the semi-finals on its YouTube channel."
+      },
+      {
+        "heading": "What to go through with your partner",
+        "body": "Agree on an age group, a budget and the latest date you can confirm travel. Check the registration deadline, acceptance rules and schedule with the organiser. Before you leave Prague, try a practice match at tournament pace. Play a tie-break and agree who takes the ball down the middle."
+      }
+    ]
+  },
   "/padel-praha/": {
     "title": "Padel in Prague: clubs, prices and booking",
-    "description": "Compare 18 padel clubs in Prague and nearby. Explore prices, indoor courts, MultiSport and places for your first game, with links to available times.",
-    "intro": "Our catalog covers 18 clubs in Prague and nearby. For a first game, look for rental equipment and possibly a lesson; for regular doubles, compare a shared playing time, the journey and the cost. We search availability for today and the next seven days, and you complete your booking with the club.",
+    "description": "Compare padel clubs in Prague and nearby. Explore prices, indoor courts, MultiSport and places for your first game, with links to available times.",
+    "intro": "Our catalog covers clubs in Prague and nearby. For a first game, look for rental equipment and possibly a lesson; for regular doubles, compare a shared playing time, the journey and the cost. We search availability for today and the next seven days, and you complete your booking with the club.",
     "sections": [
       {"heading": "Choose a venue, then a time", "body": "For winter play, start with the indoor overview. If budget matters most, compare the full hourly tariff rather than just the lowest advertised price. Open availability on the club profile; complete booking and payment with the operator."},
       {"heading": "How to read the comparison", "body": "The catalog also includes Vestec and Jinočany outside Prague. At a mixed venue, the total court count is not the number of indoor courts. MultiSport acceptance alone does not establish your supplement. A source-check date applies only to the facts explicitly listed as checked."},
@@ -10,8 +37,8 @@
     ]
   },
   "/padel-praha-ceny/": {
-    "title": "Prague padel prices 2026: club comparison",
-    "description": "Hourly padel prices at 18 clubs in Prague and nearby. Time bands, court types, MultiSport, sources and clearly marked unverified information.",
+    "title": "Prague padel court prices by club and time",
+    "description": "Compare hourly padel court prices in Prague and nearby. Time bands, court types, MultiSport, sources and clearly marked unverified information.",
     "intro": "The price usually covers a whole court for one hour, not one player. For example, Padel Powers publishes 800 CZK on weekdays before 16:00 and 900 CZK in the evening and at weekends. Below we also show older catalog tariffs that have not been checked again.",
     "sections": [
       {"heading": "Compare the same duration and format", "body": "Compare an hour of doubles with an hour of doubles. The Court has a separate tariff for its 1vs1 training court; its minimum is therefore not the standard-court price. Compare a 90-minute game by its final booking total, rather than automatically multiplying an advertised starting price."},
@@ -21,7 +48,7 @@
     ]
   },
   "/padel-praha-multisport/": {
-    "title": "Padel with MultiSport in Prague: clubs and terms",
+    "title": "MultiSport padel in Prague: clubs, credits and surcharges",
     "description": "Where to use MultiSport for padel in Prague. Compare documented terms, credit, supplements and other clubs with unverified card acceptance.",
     "intro": "MultiSport does not automatically mean a whole court without payment. The number of cards, playing time and reimbursement method matter. At One Padel, reimbursement takes the form of club credit for a later visit.",
     "sections": [

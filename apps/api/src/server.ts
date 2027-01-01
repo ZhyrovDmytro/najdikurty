@@ -14,7 +14,8 @@ import {
   fetchReservantoAvailability,
   fetchRogerOnlineAvailability,
   fetchSkySportCityAvailability,
-  isPlaytomicClubSlug
+  isPlaytomicClubSlug,
+  PADELMANIE_BOOKING_URL
 } from "@mamekurt/scrapers";
 import { createDatabaseFromEnvironment, type DatabaseConnection } from "./db/client.js";
 import { fetchISportSystemClubAvailability, isportSystemClubConfig } from "./indexing/isportsystem-clubs.js";
@@ -403,9 +404,10 @@ async function fetchAvailabilityByClub(query: z.infer<typeof querySchema>, signa
     });
   }
 
-  if (query.club === "padel-neride") {
+  if (query.club === "padel-neride" || query.club === "padelmanie") {
     return fetchReservantoAvailability({
       clubSlug: query.club,
+      formUrl: query.club === "padelmanie" ? PADELMANIE_BOOKING_URL : undefined,
       date: query.date,
       fetchImpl,
       sport: query.sport

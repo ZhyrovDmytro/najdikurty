@@ -1,0 +1,90 @@
+name: Publish scheduled blog articles
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/publish-blog.yml
+  schedule:
+    - cron: "23 7 * * *"
+      timezone: Europe/Prague
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: Preview without saving drafts or deploying
+        type: boolean
+        default: true
+      earliest_date:
+        description: Earliest publication date for new drafts (YYYY-MM-DD, Prague)
+        type: string
+      reschedule_slug:
+        description: Optional queued article slug to move to that date
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: scheduled-blog-publishing
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Discover, draft and release articles
+        id: blog
+        run: node --import tsx apps/web/scripts/publish-blog.mjs
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          BLOG_PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
+          BLOG_EARLIEST_DATE: ${{ inputs.earliest_date }}
+          BLOG_RESCHEDULE_SLUG: ${{ inputs.reschedule_slug }}
+
+      - name: Validate site before saving published articles
+        if: steps.blog.outputs.publish == 'true'
+        run: npm run build -w @mamekurt/web
+        env:
+          GITHUB_PAGES: "true"
+          GITHUB_PAGES_CUSTOM_DOMAIN: "true"
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_USE_DATABASE_SEARCH: "true"
+          VITE_POSTHOG_HOST: ${{ vars.VITE_POSTHOG_HOST }}
+          VITE_POSTHOG_KEY: ${{ vars.VITE_POSTHOG_KEY }}
+
+      - name: Save editorial queue and articles
+        if: github.event_name != 'workflow_dispatch' || !inputs.preview
+        run: |
+          git add apps/web/scripts/blog-queue.json apps/web/src/editorial-content.json apps/web/src/editorial-automated-sources.json apps/web/src/editorial-en.json apps/web/src/editorial-ua.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update scheduled blog articles"
+          git push origin HEAD:main
+
+      - name: Trigger the existing Pages deployment
+        if: steps.blog.outputs.publish == 'true'
+        run: gh workflow run deploy-pages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Report discovery or generation failure
+        if: steps.blog.outputs.failed == 'true'
+        run: exit 1

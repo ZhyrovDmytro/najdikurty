@@ -3,6 +3,7 @@ import { ArticleContents, ArticleLayout } from "./article-layout";
 import { ArrowRight, Bot, CalendarDays, ExternalLink, Instagram, Target, Video } from "lucide-react";
 import { BlogCard, EditorialArticleCards, EditorialLinks, editorialPath, generatedArticleImage } from "./editorial";
 import type { LanguageCode } from "./i18n";
+import { padelmanieArticle } from "./news-padelmanie";
 
 export const THE_COURT_OPENING_SLUG = "the-court-opening";
 
@@ -14,7 +15,8 @@ type LocalizedArticle = {
   highlights: Array<{ title: string; body: string }>;
   sections: Array<{ title: string; paragraphs: string[]; clubLinkLabel?: string }>;
   sourceLabel: string;
-  instagramLabel: string;
+  verification?: string;
+  instagramLabel?: string;
   clubLinkLabel: string;
 };
 
@@ -23,6 +25,11 @@ export type NewsArticle = {
   publishedAt: string;
   modifiedAt: string;
   imageUrl: string;
+  clubSlug: string;
+  website: string;
+  instagramUrl?: string;
+  imageAlt?: Record<LanguageCode, string>;
+  sources: Array<{ url: string; label: Record<LanguageCode, string> }>;
   translations: Record<LanguageCode, LocalizedArticle>;
 };
 
@@ -57,11 +64,23 @@ const newsCopy: Record<LanguageCode, { title: string; intro: string; latestTitle
 };
 
 export const NEWS_ARTICLES: NewsArticle[] = [
+  padelmanieArticle,
   {
     "slug": "the-court-opening",
     "publishedAt": "2026-09-13",
     "modifiedAt": "2026-11-01",
     "imageUrl": "articles/singles-court-1200.webp",
+    clubSlug: "the-court",
+    website: "https://thecourt.cz/",
+    instagramUrl: "https://www.instagram.com/the_court_padel_/",
+    sources: [{
+      url: "https://thecourt.cz/r-prices-cz",
+      label: {
+        cz: "The Court – ceník standardního a single kurtu",
+        en: "The Court – standard and singles court prices",
+        ua: "The Court – ціни стандартного й одиночного кортів"
+      }
+    }],
     "translations": {
       "cz": {
         "category": "Nový padelový klub",
@@ -118,6 +137,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
           }
         ],
         "sourceLabel": "The Court (web klubu)",
+        "verification": "Popis vychází z webu klubu a jeho ceníku. Zázemí ani kamerový systém jsme osobně netestovali. Podmínky konkrétní hry potvrďte při rezervaci.",
         "instagramLabel": "The Court na Instagramu",
         "clubLinkLabel": "Zobrazit klub a volné termíny"
       },
@@ -176,6 +196,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
           }
         ],
         "sourceLabel": "Official The Court website",
+        "verification": "This description uses the club’s website and price list. We have not personally tested its facilities or camera system. Confirm the terms for your game when booking.",
         "instagramLabel": "The Court on Instagram",
         "clubLinkLabel": "View the club and available times"
       },
@@ -234,6 +255,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
           }
         ],
         "sourceLabel": "Офіційний сайт The Court",
+        "verification": "Опис спирається на сайт клубу та його прайс. Ми особисто не тестували зручності чи систему камер. Умови конкретної гри підтвердьте під час бронювання.",
         "instagramLabel": "The Court в Instagram",
         "clubLinkLabel": "Переглянути клуб і вільний час"
       }
@@ -258,11 +280,17 @@ function formattedDate(date: string, language: LanguageCode): string {
   }).format(new Date(`${date}T12:00:00+02:00`));
 }
 
+function newsImage(article: NewsArticle, language: LanguageCode) {
+  return article.imageAlt
+    ? { src: `/${article.imageUrl}`, alt: article.imageAlt[language] }
+    : generatedArticleImage("club-opening", language);
+}
+
 function NewsCards({ language, onOpenPost, preview }: { language: LanguageCode; onOpenPost: (slug: string) => void; preview?: boolean }) {
   return <>{NEWS_ARTICLES.map(article => {
     const post = localizedNewsArticle(article, language);
     return <BlogCard key={article.slug} href={newsPostPath(article.slug, language)} title={post.title} description={post.excerpt}
-      image={generatedArticleImage("club-opening", language)} preview={preview} onOpen={() => onOpenPost(article.slug)}
+      image={newsImage(article, language)} preview={preview} onOpen={() => onOpenPost(article.slug)}
       meta={<><span>{post.category}</span><time dateTime={article.publishedAt}>{formattedDate(article.publishedAt, language)}</time></>} />;
   })}</>;
 }
@@ -309,7 +337,7 @@ export function NewsArticlePage({ article, language, onOpenClub, inlinePromotion
   return (
     <ArticleLayout language={language} title={post.title} description={post.excerpt}
       meta={<div className="newsMeta"><span>{post.category}</span><a rel="author" href={language === "cz" ? "/about/" : `/${language}/about/`}>Redakce HLEDEJKURTY · Dmytro Zhyrov</a><time dateTime={article.modifiedAt}>{language === "cz" ? "Aktualizováno" : language === "en" ? "Updated" : "Оновлено"} {formattedDate(article.modifiedAt, language)}</time><time dateTime={article.publishedAt}><CalendarDays size={15} /> {copy.published} {formattedDate(article.publishedAt, language)}</time></div>}
-      image={generatedArticleImage("club-opening", language)}>
+      image={newsImage(article, language)}>
         <ArticleContents headings={post.sections.map(section => section.title)} language={language} />
         <p className="newsLead">{post.intro}</p>
         <section className="newsHighlights" aria-label={post.category}>
@@ -323,7 +351,7 @@ export function NewsArticlePage({ article, language, onOpenClub, inlinePromotion
             <h2 id={`section-${index + 1}`}>{section.title}</h2>
             {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             {section.clubLinkLabel ? (
-              <a className="newsInlineLink" href={clubPath("the-court", language)} onClick={(event) => { event.preventDefault(); onOpenClub(); }}>
+              <a className="newsInlineLink" href={clubPath(article.clubSlug, language)} onClick={(event) => { event.preventDefault(); onOpenClub(); }}>
                 {section.clubLinkLabel}<ArrowRight size={16} />
               </a>
             ) : null}
@@ -333,21 +361,32 @@ export function NewsArticlePage({ article, language, onOpenClub, inlinePromotion
         ))}
         <section className="newsArticleSection">
           <h2>{language === "cz" ? "Zdroje a ověření" : language === "en" ? "Sources and verification" : "Джерела та перевірка"}</h2>
-          <p>{language === "cz" ? "Popis vychází z webu klubu a jeho ceníku. Zázemí ani kamerový systém jsme osobně netestovali. Podmínky konkrétní hry potvrďte při rezervaci." : language === "en" ? "This description uses the club’s website and price list. We have not personally tested its facilities or camera system. Confirm the terms for your game when booking." : "Опис спирається на сайт клубу та його прайс. Ми особисто не тестували зручності чи систему камер. Умови конкретної гри підтвердьте під час бронювання."}</p>
+          {post.verification ? <p>{post.verification}</p> : null}
           <ul>
-            <li><a href="https://thecourt.cz/">{post.sourceLabel}</a></li>
-            <li><a href="https://thecourt.cz/r-prices-cz">{language === "cz" ? "The Court: ceník standardního a single kurtu" : language === "en" ? "The Court: standard and singles court prices" : "The Court: ціни стандартного й одиночного кортів"}</a></li>
+            <li><a href={article.website}>{post.sourceLabel}</a></li>
+            {article.sources.map(({ url, label }) => <li key={url}><a href={url}>{label[language]}</a></li>)}
           </ul>
         </section>
         <EditorialLinks language={language} />
         <div className="newsArticleActions">
-          <a className="uiButton uiButton-md uiButton-primary" href={clubPath("the-court", language)} onClick={(event) => { event.preventDefault(); onOpenClub(); }}>{post.clubLinkLabel}<ArrowRight size={17} /></a>
-          <a className="uiButton uiButton-md" href="https://www.instagram.com/the_court_padel_/" target="_blank" rel="noreferrer">{post.instagramLabel}<Instagram size={16} /></a>
-          <a className="uiButton uiButton-md" href="https://thecourt.cz/" target="_blank" rel="noreferrer">{post.sourceLabel}<ExternalLink size={16} /></a>
+          <a className="uiButton uiButton-md uiButton-primary" href={clubPath(article.clubSlug, language)} onClick={(event) => { event.preventDefault(); onOpenClub(); }}>{post.clubLinkLabel}<ArrowRight size={17} /></a>
+          {article.instagramUrl && post.instagramLabel ? <a className="uiButton uiButton-md" href={article.instagramUrl} target="_blank" rel="noreferrer">{post.instagramLabel}<Instagram size={16} /></a> : null}
+          <a className="uiButton uiButton-md" href={article.website} target="_blank" rel="noreferrer">{post.sourceLabel}<ExternalLink size={16} /></a>
         </div>
         {endPromotion}
     </ArticleLayout>
   );
+}
+
+export function ClubArticleLinks({ clubSlug, language }: { clubSlug: string; language: LanguageCode }) {
+  const articles = NEWS_ARTICLES.filter(article => article.clubSlug === clubSlug);
+  if (!articles.length) return null;
+  const heading = { cz: "Články o klubu", en: "Club guides", ua: "Статті про клуб" }[language];
+  return <section className="editorialSection"><h2>{heading}</h2><ul>
+    {articles.map(article => <li key={article.slug}>
+      <a href={newsPostPath(article.slug, language)}>{localizedNewsArticle(article, language).title}</a>
+    </li>)}
+  </ul></section>;
 }
 
 export function newsPath(language: LanguageCode): string {
